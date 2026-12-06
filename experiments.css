@@ -1,0 +1,40 @@
+.experiment-nav{display:flex;gap:8px 22px;flex-wrap:wrap;margin:16px 0 24px;font-size:13px}
+.experiment-nav a{font-weight:550;text-decoration-thickness:1px}
+.experiment-lab{padding-bottom:clamp(40px,6vw,76px)}
+.study-head{scroll-margin-top:20px;margin:44px 0 18px;border-top:1px solid var(--rule);padding-top:25px}
+.study-head h3{font:normal clamp(26px,2.5vw,36px)/1.16 var(--serif);letter-spacing:-.035em;margin:8px 0}
+.study-head p,.plot-card header p,.plot-source{color:var(--muted)}
+.study-head p{max-width:83ch;font-size:15px}
+.transfer-pair{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.plot-card{min-width:0;background:#fff;border:1px solid var(--rule);border-radius:9px;padding:clamp(17px,2.4vw,30px)}
+.transfer-pair .plot-card{display:flex;flex-direction:column}
+.plot-card h4{font:normal clamp(22px,2vw,28px)/1.18 var(--serif);letter-spacing:-.028em;margin:5px 0 8px}
+.plot-card header p{line-height:1.5;font-size:14px;max-width:53ch}
+.plot-card .micro{color:var(--green);font-size:10px}
+.filter,.keylist{display:flex;flex-wrap:wrap;gap:5px}
+.filter button,.keylist button{padding:6px 10px;border:1px solid var(--rule);border-radius:4px;background:white;line-height:1.25;font-size:12px;min-height:32px}
+.filter button:hover,.keylist button:hover{border-color:var(--green)}
+.filter button[aria-pressed=true]{background:var(--pine);color:white;border-color:var(--pine)}
+.keylist button[aria-pressed=true]{background:var(--soft);border-color:var(--green);color:var(--pine);font-weight:650}
+.transfer-pair .filter{margin:16px 0 12px}
+.bars{display:grid;gap:2px;margin-bottom:15px}
+.bar-row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;border:1px solid transparent;padding:4px 7px 6px;background:transparent;text-align:left;border-radius:4px;line-height:1.3;font-size:13px}
+.bar-row:hover{background:#f5f7f2}.bar-row[aria-pressed=true]{border-color:#b6cbbf;background:#f0f5ed}
+.bar-number{font-variant-numeric:tabular-nums;color:var(--muted)}.bar-row[aria-pressed=true] .bar-number{color:var(--pine);font-weight:650}
+.bar-track{height:4px;background:#e9ede6;grid-column:1/-1}.bar-track i{display:block;height:100%;background:#98aca2}.bar-row[aria-pressed=true] i{background:var(--green)}
+.reading{background:#f1f5ee;border-left:3px solid #588671;padding:10px 13px;font-size:13px;line-height:1.45}
+.transfer-pair .reading{margin-top:auto}
+.reading strong{font-weight:640}.reading dl{margin:5px 0 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px}.reading dt{color:var(--muted)}.reading dd{margin:0;font-variant-numeric:tabular-nums;text-align:right;font-weight:600}
+.plot-source{font-size:12px;line-height:1.5;border-top:1px solid var(--rule);padding-top:10px;margin-top:16px}
+.plot-top{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;margin-bottom:12px}
+.plot-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,.48fr);gap:clamp(18px,4vw,64px);align-items:center}
+.plot-side{display:grid;gap:10px}.plot-side .reading{margin-top:4px}
+.canvas{min-width:0}.canvas svg{display:block;width:100%;overflow:visible}
+.canvas .tick,.canvas .axis-name{font:12px var(--sans);fill:var(--muted)}.canvas .axis-name{font-weight:600;fill:var(--ink)}
+.canvas .gridline{stroke:#e0e5de;stroke-dasharray:3 4}.canvas .axis{stroke:#a6b3a8}
+.canvas .series{fill:none;stroke-width:2}.series-1{stroke:var(--green)}.series-2{stroke:#7f654e;stroke-dasharray:6 3}
+.canvas .crosshair{stroke:#9aac9e;stroke-dasharray:2 4}
+.plot-point{cursor:pointer;outline:none}.plot-point .dot{fill:#83958b;stroke:#fff;stroke-width:1.4}.plot-point.metric-1 .dot,.plot-point.dhcg .dot{fill:var(--green)}.plot-point.metric-2 .dot{fill:#7f654e}
+.plot-point .hit{fill:transparent}.plot-point .halo{stroke:var(--pine);stroke-width:1.7;fill:none;opacity:0}
+.plot-point:hover .halo,.plot-point[aria-pressed=true] .halo,.plot-point:focus-visible .halo{opacity:1}.plot-point:focus-visible .halo{stroke:#285874;stroke-width:3}
+@media(max-width:780px){.transfer-pair{grid-template-columns:1fr}.plot-grid{grid-template-columns:minmax(0,1fr)}.plot-side{max-width:none}.keylist button,.filter button{min-height:36px}.study-head{margin-top:32px}}

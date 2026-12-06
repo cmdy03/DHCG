@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f8f4">
+<meta name="description" content="DHCG, an AAAI 2027 paper on dynamic collaboration among language-model agents. Replay 56 original reasoning graphs across seven benchmarks.">
+<meta name="citation_title" content="DHCG: Dynamic Construction of Hierarchical Collaboration Graphs for LLM-Based Multi-Agent Reasoning">
+<meta name="citation_author" content="Jie Ren"><meta name="citation_author" content="Jiakang Yuan"><meta name="citation_author" content="Chenyu Huang"><meta name="citation_author" content="Hezeer Ma"><meta name="citation_author" content="Jiayuan Fan"><meta name="citation_author" content="Tao Chen"><meta name="citation_arxiv_id" content="2610.07835"><meta name="citation_pdf_url" content="https://arxiv.org/pdf/2610.07835">
+<title>DHCG · Dynamic Hierarchical Collaboration Graphs</title>
+<link rel="icon" href="mark.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="experiments.css">
+<script defer src="vendor/katex.min.js"></script><script defer src="traces.js"></script><script defer src="app.js"></script><script defer src="plot-data.js"></script><script defer src="experiments.js"></script>
+</head><body>
+<a href="#explorer" class="skip">Skip to trace explorer</a>
+<header class="mast"><div class="wrap mast-inner">
+  <a class="brand" href="#top" aria-label="DHCG project home"><img src="mark.svg" alt="" width="29" height="29"><span>DHCG</span></a>
+  <nav aria-label="Main navigation"><a href="#explorer">Trace explorer</a><a href="#results">Results</a><a href="#cite">Cite</a></nav>
+</div></header>
+<main id="top">
+<section class="hero wrap" aria-labelledby="paper-title">
+  <div class="hero-text">
+    <div class="venue"><span class="venue-dot"></span> AAAI 2027 <span class="venue-line"></span> Research paper</div>
+    <h1 id="paper-title"><span class="wordmark">DHCG</span><span class="official">Dynamic Construction of Hierarchical Collaboration Graphs for LLM-Based Multi-Agent Reasoning</span></h1>
+    <p class="hero-deck">A Planner grows a team one layer at a time. Each round of Worker feedback helps it decide who should reason next, what they should see, and when to stop.</p>
+    <div class="byline">
+      <ul class="paper-authors" aria-label="Authors in paper order" role="list">
+        <li aria-describedby="affiliation-1">Jie Ren<sup aria-hidden="true">1</sup></li>
+        <li aria-describedby="affiliation-1"><a href="https://jiakangyuan.github.io/" rel="external">Jiakang Yuan</a><sup aria-hidden="true">1</sup></li>
+        <li aria-describedby="affiliation-1"><a href="https://harveyhuang18.github.io/" rel="external">Chenyu Huang</a><sup aria-hidden="true">1</sup></li>
+        <li aria-describedby="affiliation-1">Hezeer Ma<sup aria-hidden="true">1</sup></li>
+        <li aria-describedby="affiliation-1"><a href="https://fansarah.github.io/" rel="external">Jiayuan Fan</a><sup aria-hidden="true">1</sup></li>
+        <li aria-describedby="affiliation-1 affiliation-2 corresponding-author"><a href="https://eetchen.github.io/" rel="external">Tao Chen</a><sup aria-hidden="true">1,2*</sup></li>
+      </ul>
+      <div class="paper-affiliations">
+        <p id="affiliation-1"><span class="byline-key">1</span><span>College of Future Information Technology, Fudan University, Shanghai, China</span></p>
+        <p id="affiliation-2"><span class="byline-key">2</span><span>Shanghai Innovation Institute, Shanghai, China</span></p>
+        <p id="corresponding-author"><span class="byline-key">*</span><span>Corresponding author</span></p>
+      </div>
+    </div>
+    <div class="actions"><a class="btn primary" href="#explorer">Explore the traces</a><a class="btn outline" href="https://arxiv.org/abs/2610.07835">Read the paper</a><a class="btn outline" href="https://github.com/cmdy03/DHCG">Code</a></div>
+  </div>
+  <figure class="cover">
+    <div class="folio"><span class="mono">GRAPH DETAIL</span><span>Recorded route</span></div>
+    <h2>One branch reaches the answer.</h2>
+    <div class="cover-chart"><svg viewBox="0 0 460 189" role="img" aria-labelledby="cover-title cover-desc">
+      <title id="cover-title">A three-layer graph from MBPP task 445</title><desc id="cover-desc">Two parallel implementations lead to two repairs. The Planner forwards the lower path to a structure-preservation Worker and then to the Generator. The upper path was also executed.</desc>
+      <defs><marker id="ca" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L7 4L0 8" fill="none" stroke="#35776c" stroke-width="1.3"/></marker><marker id="cg" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L7 4L0 8" fill="none" stroke="#858e84" stroke-width="1.3"/></marker></defs>
+      <g class="guides"><path d="M48 23v142 M174 23v142 M302 23v142 M417 23v142"/></g>
+      <g class="col-label"><text x="48" y="14">L1</text><text x="174" y="14">L2</text><text x="302" y="14">L3</text><text x="417" y="14">OUT</text></g>
+      <path d="M65 58H151" class="cover-unused" marker-end="url(#cg)"/>
+      <g class="cover-line" marker-end="url(#ca)"><path d="M65 132H151"/><path d="M191 132C233 132 245 94 280 94"/><path d="M319 94H391"/></g>
+      <g class="circ-unused"><circle cx="48" cy="58" r="13"/><circle cx="174" cy="58" r="13"/></g>
+      <g class="cross"><path d="m44 54 8 8m0-8-8 8m122-8 8 8m0-8-8 8"/></g>
+      <g class="circ-kept"><circle cx="48" cy="132" r="14"/><circle cx="174" cy="132" r="14"/><circle cx="302" cy="94" r="14"/></g>
+      <g fill="#f4f8ef"><circle cx="48" cy="132" r="3.5"/><circle cx="174" cy="132" r="3.5"/><circle cx="302" cy="94" r="3.5"/></g>
+      <rect x="400" y="78" width="32" height="32" rx="7" fill="#233c35"/><path d="m409 94 5 5 9-11" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+      <g class="cover-label"><text x="48" y="83">Validation</text><text x="174" y="83">Type repair</text><text x="48" y="161">Multiply</text><text x="174" y="161">Handle nesting</text><text x="302" y="123">Restore shape</text><text x="417" y="123">Generate</text></g>
+    </svg></div>
+    <figcaption><span><span class="mono case-tag">MBPP / 445</span><span class="cover-cap">Nested tuple multiplication</span></span><a href="#case=mbpp-49">Replay case</a></figcaption>
+  </figure>
+</section>
+<section id="explorer" class="section explorer">
+<div class="wrap">
+  <div class="kicker"><i></i>Execution archive</div>
+  <div class="section-title"><h2>Trace explorer</h2><span class="archive-count" id="archive-count">56 cases · 7 benchmarks</span></div>
+  <p class="section-intro">Start with five successful runs per benchmark, chosen to show different graph structures. Select a question to watch its graph grow, or browse the full set for that benchmark.</p>
+  <noscript>Enable JavaScript for the interactive traces. The paper, results and citation remain available below.</noscript>
+  <div class="bench-list" id="benches" role="group" aria-label="Select benchmark"></div>
+  <p class="source-note" id="archive-notice" role="status" hidden></p>
+  <article class="workbench" aria-label="Case replay">
+    <div class="case-bar"><label for="case-choice"><span id="case-scope-label"></span>Question <span id="case-count"></span></label><div class="pick-area"><button type="button" class="square" id="prev-case" aria-label="Previous question">Prev</button><select id="case-choice" aria-label="Choose question"></select><button type="button" class="square" id="next-case" aria-label="Next question">Next</button></div>
+      <button type="button" id="case-scope" aria-controls="case-choice" aria-expanded="false" hidden>View all cases</button>
+      <a class="case-link" href="#case=math-500-41&amp;step=1" id="permalink" title="Link to this exact case and step">Case link</a></div>
+    <div class="question"><div class="micro" id="question-meta"></div><h3 id="case-title">Loading recorded case…</h3><p id="case-lead"></p><details id="original"><summary>Original question</summary><div id="prompt"></div></details></div>
+    <div class="trace-toolbar">
+      <div class="trace-heading"><span class="micro">Run timeline</span><strong id="stage-heading">Assign the first roles</strong></div>
+      <div class="playback" role="group" aria-label="Trace playback"><button type="button" id="play" aria-label="Play trace">Play</button><button type="button" class="square" id="next" aria-label="Next step">Step</button><button type="button" class="square" id="restart" aria-label="Replay trace from the beginning">Replay</button></div>
+    </div>
+    <div class="trace-timeline" id="steps" role="group" aria-label="Jump to a stage"></div>
+    <div class="replay">
+      <div class="board">
+        <div class="board-bar"><span class="micro">Collaboration graph</span><span class="board-step mono" id="board-step"></span></div>
+        <div id="graph-scroll" class="graph-scroll" tabindex="0" role="region" aria-label="Scrollable graph canvas"><div id="graph"></div></div>
+        <div class="legend"><span><i class="work-dot"></i>Worker</span><span><i class="gen-dot"></i>Generator</span><span><i class="prune-dot">×</i>Pruned at finalization</span></div>
+      </div>
+      <aside class="inspector" aria-label="Decision and stage evidence">
+        <div id="inspection"></div>
+        <div id="stage-evidence" aria-label="Recorded stage evidence"></div>
+      </aside>
+    </div>
+    <div id="outcome" hidden></div>
+  </article>
+  <p class="source-note">Worker cards summarize the archived responses, including disagreements and mistakes. Code-test feedback appears separately. A pruned Worker ran but has no path to the final answer. GPQA shows routing and anonymous candidate agreement only, in line with its <a href="https://huggingface.co/datasets/Idavidrein/gpqa">access conditions</a>.</p>
+  <span class="sr-only" role="status" id="announce"></span>
+</div></section>
+<section id="method" class="section wrap method">
+  <div class="kicker"><i></i>Method</div>
+  <div class="section-title"><h2>How the graph grows</h2></div>
+  <div class="method-grid">
+    <div><span class="op">01 / INIT</span><h3>Assign the first roles.</h3><p>The Planner reads the question and creates a first layer of Workers with task-specific instructions. They respond in parallel.</p></div>
+    <div><span class="op">02 / EXPAND</span><h3>Route what matters.</h3><p>After reading the responses, the Planner can create new roles. For each one, it chooses which earlier outputs to pass along.</p></div>
+    <div><span class="op">03 / FINALIZE</span><h3>Choose the evidence.</h3><p>When it decides to stop, the Planner names the sources for the Generator, which uses them to write the final answer.</p></div>
+  </div>
+  <p class="training"><b>Learning to plan.</b> The Planner is trained offline on pairs of decisions from trajectory trees. Its training signal accounts for downstream answer quality and, when comparing alternatives of the same action type, token cost.</p>
+</section>
+<section id="results" class="section results"><div class="wrap">
+  <div class="kicker"><i></i>Evaluation</div><div class="section-title"><h2>Benchmark results</h2><a class="quiet-link" href="https://arxiv.org/html/2610.07835v1#S3.T1">Table 1 in the paper</a></div>
+  <p class="results-intro">Qwen3-8B on seven benchmarks. The Planner is fine-tuned; Workers and Generator use the original model. Results are averaged over three independent runs.</p>
+  <nav class="experiment-nav" aria-label="Explore the experiments"><a href="#generalization">Model transfer</a><a href="#cost">Token cost</a><a href="#difficulty">Graph scale &amp; difficulty</a></nav>
+  <div class="results-controls">
+    <p id="score-key">Accuracy (%) · <strong>Bold</strong> marks the highest score in each column.</p>
+    <div id="gain-control" hidden><label><input type="checkbox" id="show-gains" aria-controls="main-results"> Show gains over IO <span>(pp)</span></label></div>
+  </div>
+  <p class="table-scroll-tip" id="table-scroll-tip">Scroll the table horizontally to see all benchmarks and the average.</p>
+  <div class="results-scroll" tabindex="0" role="region" aria-label="Scrollable benchmark comparison" aria-describedby="score-key">
+    <table id="main-results">
+      <caption class="sr-only">Accuracy (%) for DHCG and eight baselines from Table 1, across seven benchmarks. The last column is the published average.</caption>
+      <thead><tr><th scope="col">Method</th><th scope="col">MBPP</th><th scope="col">HumanEval</th><th scope="col">MATH-500</th><th scope="col">AIME 2025</th><th scope="col">GSM8K</th><th scope="col">GPQA Diamond</th><th scope="col">MMLU-Pro</th><th scope="col">Average</th></tr></thead>
+      <tbody aria-label="Single-model prompting">
+        <tr><th scope="row">IO</th>
+          <td>63.73</td><td>82.70</td><td>81.20</td><td>17.78</td><td>88.09</td><td>37.54</td><td>51.57</td><td>60.37</td>
+        </tr>
+        <tr><th scope="row">CoT-SC</th>
+          <td data-gain="+7.63">71.36</td><td data-gain="+3.31">86.01</td><td data-gain="+7.27">88.47</td><td data-gain="+7.78">25.56</td><td data-gain="+5.81">93.90</td><td data-gain="+14.48">52.02</td><td data-gain="+13.38">64.95</td><td data-gain="+8.52">68.90</td>
+        </tr>
+      </tbody>
+      <tbody aria-label="Static multi-agent systems">
+        <tr><th scope="row">LLM-Debate</th>
+          <td data-gain="+7.34">71.07</td><td data-gain="+5.34">88.04</td><td data-gain="+7.40">88.60</td><td data-gain="+5.55">23.33</td><td data-gain="+6.10"><strong>94.19</strong></td><td data-gain="+14.99">52.53</td><td data-gain="+11.38">62.95</td><td data-gain="+8.30">68.67</td>
+        </tr>
+        <tr><th scope="row">MacNet</th>
+          <td data-gain="+4.60">68.33</td><td data-gain="+1.78">84.48</td><td data-gain="+4.80">86.00</td><td data-gain="+8.89">26.67</td><td data-gain="+3.44">91.53</td><td data-gain="+12.12">49.66</td><td data-gain="+12.00">63.57</td><td data-gain="+6.80">67.18</td>
+        </tr>
+      </tbody>
+      <tbody aria-label="Graph-based multi-agent systems">
+        <tr><th scope="row">G-Designer</th>
+          <td data-gain="+14.86">78.59</td><td data-gain="+2.79">85.49</td><td data-gain="+6.60">87.80</td><td data-gain="+7.78">25.56</td><td data-gain="+5.28">93.37</td><td data-gain="+16.00">53.54</td><td data-gain="+14.81">66.38</td><td data-gain="+9.73">70.10</td>
+        </tr>
+        <tr><th scope="row">ARG-Designer</th>
+          <td data-gain="+8.90">72.63</td><td data-gain="+3.56">86.26</td><td data-gain="+2.40">83.60</td><td data-gain="+2.22">20.00</td><td data-gain="+3.25">91.34</td><td data-gain="+15.83">53.37</td><td data-gain="+13.24">64.81</td><td data-gain="+7.06">67.43</td>
+        </tr>
+      </tbody>
+      <tbody aria-label="Workflow-based multi-agent systems">
+        <tr><th scope="row">AFlow</th>
+          <td data-gain="+8.60">72.33</td><td data-gain="+1.78">84.48</td><td data-gain="+5.87">87.07</td><td data-gain="+3.33">21.11</td><td data-gain="+4.77">92.86</td><td data-gain="+5.56">43.10</td><td data-gain="+5.38">56.95</td><td data-gain="+5.04">65.41</td>
+        </tr>
+        <tr><th scope="row">MaAS</th>
+          <td data-gain="+18.28">82.01</td><td data-gain="+7.12">89.82</td><td data-gain="+6.13">87.33</td><td data-gain="+11.11">28.89</td><td data-gain="+4.80">92.89</td><td data-gain="+12.29">49.83</td><td data-gain="+12.29">63.86</td><td data-gain="+10.29">70.66</td>
+        </tr>
+      </tbody>
+      <tbody aria-label="DHCG">
+        <tr class="our-method"><th scope="row">DHCG (Ours)</th>
+          <td data-gain="+20.63"><strong>84.36</strong></td><td data-gain="+10.43"><strong>93.13</strong></td><td data-gain="+7.53"><strong>88.73</strong></td><td data-gain="+12.22"><strong>30.00</strong></td><td data-gain="+5.84">93.93</td><td data-gain="+18.35"><strong>55.89</strong></td><td data-gain="+16.43"><strong>68.00</strong></td><td data-gain="+13.06"><strong>73.43</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="source-note">Scores and gains are reported in Table 1. IO is direct input–output prompting. CoT-SC uses self-consistency over five sampled answers. The trace explorer shows individual runs, separate from these aggregate results.</p>
+</div></section>
+<section class="section wrap experiment-lab" aria-labelledby="analysis-title">
+  <div class="kicker"><i></i>Experimental analysis</div>
+  <div class="section-title"><h2 id="analysis-title">A closer look at DHCG</h2></div>
+  <div id="generalization" class="study-head"><span class="op">01 / Model transfer</span><h3>Changing the Planner or the Workers</h3>
+  <p>The two experiments change different parts of the graph. Select a benchmark or a model to inspect its measured accuracy.</p></div>
+  <div class="transfer-pair">
+    <article class="plot-card" id="planner-plot"><header><span class="micro">Cross-Planner · 7 benchmarks</span><h4>Swap the Planner</h4><p>Compare three Planners with MaAS on all seven benchmarks. The paper’s three-task average covers MBPP, AIME 2025 and MMLU-Pro only.</p></header>
+      <div class="filter" role="group" aria-label="Planner benchmark"></div><div class="bars"></div><div class="reading" role="status"></div>
+      <p class="plot-source">Technical supplement · Table 5 (seven tasks). <a href="https://arxiv.org/html/2610.07835v1#S4.T3">Paper · Table 3</a> (three tasks).</p></article>
+    <article class="plot-card" id="worker-plot"><header><span class="micro">Cross-Worker · 6 benchmarks</span><h4>Swap the Workers</h4><p>Only the Workers change. The trained Qwen3-8B Planner and the Qwen3-8B Generator stay fixed. GSM8K is not reported for this experiment.</p></header>
+      <div class="filter" role="group" aria-label="Worker backbone"></div><div class="bars"></div><div class="reading" role="status"></div>
+      <p class="plot-source">Technical supplement · Table 6 (six tasks and their average). <a href="https://arxiv.org/html/2610.07835v1#S4.F3">Paper · Fig. 3</a> (per-task gains, with the HumanEval correction).</p></article>
+  </div>
+  <div id="cost" class="study-head"><span class="op">02 / Inference cost</span><h3>Accuracy at a given token budget</h3>
+  <p>Each point is one method on one benchmark. Further left means fewer tokens for the benchmark run; higher means better accuracy.</p></div>
+  <article class="plot-card wide-plot" id="cost-plot"><div class="plot-top"><h4>Token cost vs. accuracy</h4><div class="filter" role="group" aria-label="Cost benchmark"></div></div>
+    <div class="plot-grid"><div class="canvas"></div><div class="plot-side"><span class="micro">Inspect a method</span><div class="keylist" role="group" aria-label="Select a method"></div><div class="reading" role="status"></div></div></div>
+    <p class="plot-source"><a href="https://arxiv.org/html/2610.07835v1#S4.F4">Paper · Fig. 4</a> · Points follow the figure’s plotting workbook. Its MMLU-Pro accuracies for AFlow, G-Designer, MaAS and ARG-Designer differ from Table 1.</p></article>
+  <div id="difficulty" class="study-head"><span class="op">03 / Adaptive computation</span><h3>How graph size changes with difficulty</h3>
+  <p>On MATH-500, both Worker calls and graph depth dip at Level 2, then rise through Level 5. These are averages within each annotated difficulty level.</p></div>
+  <article class="plot-card wide-plot" id="scale-plot"><div class="plot-top"><h4>Two views of graph size</h4><span class="micro">MATH-500 · five levels</span></div>
+    <div class="plot-grid"><div class="canvas"></div><div class="plot-side"><span class="micro">Inspect a level</span><div class="keylist levels" role="group" aria-label="Select a difficulty level"></div><div class="reading" role="status"></div></div></div>
+    <p class="plot-source">Technical supplement · §C.1, Fig. 1. Graph scale is measured as average graph depth in the plotting workbook.</p></article>
+  <noscript>Enable JavaScript to inspect the individual measurements.</noscript>
+</section>
+<section id="cite" class="section wrap cite">
+  <div class="kicker"><i></i>Paper resources</div><div class="section-title"><h2>Read &amp; cite</h2></div>
+  <div class="cite-grid"><div class="resource-list"><a href="https://arxiv.org/abs/2610.07835">arXiv abstract <span>2610.07835</span></a><a href="https://arxiv.org/pdf/2610.07835">Full paper <span>PDF</span></a><a href="https://github.com/cmdy03/DHCG">Official implementation <span>GitHub</span></a><a href="sources.html">Benchmark credits <span>Sources</span></a></div>
+  <div class="citation"><div class="cite-tools"><span class="micro">BibTeX · arXiv version</span><button type="button" id="copy-cite">Copy BibTeX</button></div><pre id="bib">@misc{ren2026dhcg,
+  title = {DHCG: Dynamic Construction of Hierarchical Collaboration Graphs for LLM-Based Multi-Agent Reasoning},
+  author = {Jie Ren and Jiakang Yuan and Chenyu Huang and Hezeer Ma and Jiayuan Fan and Tao Chen},
+  year = {2026},
+  eprint = {2610.07835},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.AI}
+}</pre></div></div>
+</section></main>
+<footer><div class="wrap"><span>DHCG <i>/</i> AAAI 2027</span><a href="#top">Back to top</a></div></footer>
+</body></html>
