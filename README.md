@@ -19,6 +19,14 @@ DHCG starts each question without a fixed team or workflow. The **Planner** assi
 
 [Main results](#main-results) · [Run all seven benchmarks](#run-dhcg-on-complete-benchmarks) · [Repository structure](#repository-structure)
 
+### Motivation
+
+[Figure 1](https://arxiv.org/html/2610.07835v1#S1.F1) contrasts three ways to organize agents: prune a graph template, assemble a workflow from predefined operators, or build the graph as evidence arrives. DHCG takes the third approach: each round of Worker feedback tells the Planner what expertise is still needed, which outputs to pass on, and whether to stop.
+
+<p align="center">
+  <img src="docs/figures/motivation.png" width="640" alt="Three panels compare pruning a graph template, refining a workflow of predefined operators, and using Worker feedback to choose new roles and connections or finalize the answer.">
+</p>
+
 ## Main results
 
 DHCG reaches **73.43% mean accuracy** across seven benchmarks: **+13.06 percentage points** over direct prompting (IO) and **+2.77 points** over MaAS, the strongest baseline on average. DHCG leads on six of seven benchmarks; LLM-Debate leads on GSM8K.
@@ -165,7 +173,9 @@ For offline use, replace the two `--hf-*` flags with `--math500 /path/to/math500
 
 ## Run DHCG on complete benchmarks
 
-After the service check and data preparation, **evaluate all seven** with one command. Two splits execute generated Python: run the client in an unprivileged, isolated environment, with no secrets or sensitive mounts, and use a secured model gateway if authentication is required.
+After the service check and data preparation, **evaluate all seven** with one command.
+
+**Code execution:** HumanEval, MBPP, and KodCode run model-generated Python; use an isolated environment without credentials or sensitive files, since a timeout is not a sandbox.
 
 ```bash
 python infer.py \
@@ -181,18 +191,6 @@ python infer.py --datasets GSM8K --config "$DHCG_CONFIG" \
 ```
 
 No example above sets a sample cap. `--problem_concurrency` controls parallelism, **not** the number of questions. Read `outputs/eval/all/inference_summary-mixed-test.json`: `dataset_summaries` gives each benchmark's coverage, accuracy, average score and token counts. For a complete run, `num_problems == num_requested` and `num_failed == 0` in each dataset. For paper comparisons use the **per-benchmark** results; the pooled accuracy weights larger datasets more heavily. Keep separate output directories for different runs.
-
-The paper averages **three inference runs with the same trained Planner**. For example, on a backend that supports seeds:
-
-```bash
-for seed in 42 43 44; do
-  python infer.py --datasets GSM8K,AIME,MATH-500,GPQA,MMLU_PRO,HumanEval,MBPP \
-    --config "$DHCG_CONFIG" --seed "$seed" --epoch test \
-    --output_dir "outputs/eval/run-$seed" || break
-done
-```
-
-**Code execution:** HumanEval, MBPP and KodCode execute generated Python. Run the evaluator/collector as an unprivileged process in a disposable sandbox with no sensitive mounts, credentials or unrestricted network; allow access only to the necessary model service via a secured gateway where needed. The built-in subprocess timeout is **not** a security sandbox. For code benchmarks, keep provider credentials outside the execution environment (for example in the gateway).
 
 ## Optional: train your own Planner
 
@@ -336,6 +334,7 @@ DHCG/
 │       └── kodcode.py                   # KodCode rollout scoring
 ├── docs/
 │   └── figures/
+│       ├── motivation.png               # paper Figure 1: three ways to organize agents
 │       └── framework.png                # paper Figure 2: inference and Planner training
 ├── tests/
 │   └── test_release.py                  # offline checks with synthetic data and a mock API
