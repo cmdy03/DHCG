@@ -3,6 +3,7 @@
 <div align="center">
 
 [![Paper: arXiv 2610.07835](https://img.shields.io/badge/arXiv-2610.07835-b31b1b.svg)](https://arxiv.org/abs/2610.07835)
+[![Website: DHCG](https://img.shields.io/badge/Website-DHCG-00897B.svg)](https://cmdy03.github.io/DHCG/)
 [![Quickstart: Run DHCG](https://img.shields.io/badge/Quickstart-Run%20DHCG-007ec6.svg)](#install-the-client)
 
 </div>
@@ -273,7 +274,7 @@ The training defaults are rank 16, alpha 32 and dropout 0.05. They target the at
 
 ## Repository structure
 
-The tree shows a fresh clone. Four evaluation files marked `[local]` appear **only after data preparation**; they are not distributed in Git.
+The tree shows the `main` branch. Each of the seven evaluation benchmarks and two rollout-training benchmarks has its own adapter under `dhcg/benchmarks/`. Four evaluation files marked `[local]` appear **only after data preparation**; they are not distributed in Git.
 
 ```text
 DHCG/
@@ -317,15 +318,12 @@ DHCG/
 │       ├── aime.py                      # AIME integer-answer parsing and scoring
 │       ├── gsm8k.py                     # GSM8K numeric answers
 │       ├── gpqa.py                      # GPQA multiple-choice answers
-│       ├── math.py                      # shared math normalization and equivalence
-│       ├── math500.py                   # MATH-500 adapter
-│       ├── mmlu.py                      # shared multiple-choice parsing
-│       ├── mmlu_pro.py                  # MMLU-Pro adapter
+│       ├── math500.py                   # MATH-500 prompts, normalization and equivalence
+│       ├── mmlu_pro.py                  # MMLU-Pro prompts and A–J answer scoring
 │       ├── humaneval.py                 # HumanEval code evaluation and visible-test repair
 │       ├── mbpp.py                      # MBPP code evaluation and visible-test repair
-│       ├── apps_humaneval_like.py       # code execution helper used by KodCode
 │       ├── deepmath.py                  # DeepMath rollout scoring
-│       └── kodcode.py                   # KodCode rollout scoring
+│       └── kodcode.py                   # KodCode prompts, visible tests and rollout scoring
 ├── docs/
 │   └── figures/
 │       ├── motivation.png               # paper Figure 1: three ways to organize agents

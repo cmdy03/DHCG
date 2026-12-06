@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 
 import json
+import logging
 import os
 import re
 import subprocess
@@ -8,10 +9,133 @@ import sys
 import tempfile
 from typing import Any, Dict, List, Optional, Tuple
 
-from dhcg.benchmarks.apps_humaneval_like import AppsHumanEvalLikeBenchmark
+from dhcg.benchmarks.benchmark import BaseBenchmark
+from dhcg.benchmarks.generator_prompts import build_python_code_generator_prompt
+
+logger = logging.getLogger(__name__)
 
 
-class KodCodeBenchmark(AppsHumanEvalLikeBenchmark):
+class KodCodeBenchmark(BaseBenchmark):
+    def __init__(self, name: str, file_path: str, log_path: str):
+        super().__init__(name, file_path, log_path)
+        self.public_test_map: Dict[str, Dict[str, Any]] = {}
+        self.public_test_file = ""
+        self._try_load_default_public_tests(name=name, file_path=file_path)
+
+    def get_problem_id(self, problem: Dict[str, Any]) -> str:
+        return str(problem.get("task_id", problem.get("id", "")))
+
+    def get_input_text(self, problem: Dict[str, Any]):
+        return problem
+
+    def get_graph_input_text(self, problem: Dict[str, Any]) -> str:
+        return self.get_task_text(problem)
+
+    def get_task_text(self, problem: Dict[str, Any]) -> str:
+        return str(problem.get("prompt", "") or "")
+
+    def load_public_tests(self, public_test_file: str) -> None:
+        public_test_file = str(public_test_file or "").strip()
+        if not public_test_file or not os.path.exists(public_test_file):
+            return
+
+        loaded = 0
+        with open(public_test_file, "r", encoding="utf-8") as f:
+            for line_idx, line in enumerate(f):
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    obj = json.loads(line)
+                except Exception:
+                    continue
+                if not isinstance(obj, dict):
+                    continue
+
+                task_id = str(
+                    obj.get("task_id", obj.get("problem_id", obj.get("id", ""))) or ""
+                ).strip()
+                entry_point = str(obj.get("entry_point", "") or "").strip()
+                tests = obj.get("test", obj.get("tests", obj.get("public_tests", [])))
+                if isinstance(tests, str):
+                    tests = [tests]
+                tests = [str(x).strip() for x in (tests or []) if str(x).strip()]
+                if not tests:
+                    continue
+
+                item = {
+                    "tests": tests,
+                    "task_id": task_id,
+                    "entry_point": entry_point,
+                    "line_idx": line_idx,
+                }
+
+                indexed = False
+                if task_id:
+                    self.public_test_map[f"task_id::{task_id}"] = item
+                    indexed = True
+                if entry_point:
+                    self.public_test_map[f"entry_point::{entry_point}"] = item
+                    indexed = True
+                self.public_test_map[f"line::{line_idx}"] = item
+                if indexed:
+                    loaded += 1
+
+        if loaded:
+            self.public_test_file = public_test_file
+            logger.info("Loaded KodCode public tests: %s from %s", loaded, public_test_file)
+
+    def _try_load_default_public_tests(self, name: str, file_path: str) -> None:
+        for path in self._candidate_public_test_paths(name=name, file_path=file_path):
+            if os.path.exists(path):
+                self.load_public_tests(path)
+                if self.public_test_map:
+                    return
+
+    def get_public_tests_by_task_id(self, task_id: Any, entry_point: Any = "") -> List[str]:
+        task_id = str(task_id or "").strip()
+        entry_point = str(entry_point or "").strip()
+        item: Dict[str, Any] = {}
+        if task_id:
+            item = self.public_test_map.get(f"task_id::{task_id}", {})
+        if not item and entry_point:
+            item = self.public_test_map.get(f"entry_point::{entry_point}", {})
+        return list(item.get("tests", []) or [])
+
+    def build_generator_prompt(
+        self,
+        task_text: str,
+        final_layer_outputs: List[Dict[str, Any]],
+    ) -> str:
+        return build_python_code_generator_prompt(task_text, final_layer_outputs)
+
+    def repair_prediction(self, raw_output: str, task_text: str = "") -> str:
+        return self.parse_prediction(raw_output)
+
+    def extract_answer(self, raw_output: str, task_text: str = "") -> str:
+        return self.parse_prediction(raw_output)
+
+    def postprocess_answer(self, raw_output: str) -> str:
+        return self.parse_prediction(raw_output)
+
+    def _make_subprocess_env(self) -> Dict[str, str]:
+        env = dict(os.environ)
+        for key in [
+            "HTTP_PROXY",
+            "HTTPS_PROXY",
+            "ALL_PROXY",
+            "http_proxy",
+            "https_proxy",
+            "all_proxy",
+        ]:
+            env.pop(key, None)
+        env["NO_PROXY"] = "*"
+        env["no_proxy"] = "*"
+        return env
+
+    def calculate_score(self, expected_output: Any, prediction: Any) -> Tuple[float, Any]:
+        return (1.0 if self.is_correct(prediction, expected_output) else 0.0), prediction
+
     def parse_prediction(self, raw_output: str) -> str:
         text = str(raw_output or "").strip()
         if not text:
@@ -36,7 +160,6 @@ class KodCodeBenchmark(AppsHumanEvalLikeBenchmark):
         return text
 
     def _candidate_public_test_paths(self, name: str, file_path: str) -> List[str]:
-        candidates = super()._candidate_public_test_paths(name=name, file_path=file_path)
         base_dir = file_path if file_path and os.path.isdir(file_path) else (
             os.path.dirname(file_path) if file_path else "data"
         )
@@ -56,7 +179,10 @@ class KodCodeBenchmark(AppsHumanEvalLikeBenchmark):
 
         out: List[str] = []
         seen = set()
-        for path in extra + candidates:
+        if name:
+            extra.extend(os.path.join(base_dir or "data", f"{variant}_public_test.jsonl")
+                         for variant in (name, name.lower()))
+        for path in extra:
             norm = os.path.abspath(path)
             if norm in seen:
                 continue

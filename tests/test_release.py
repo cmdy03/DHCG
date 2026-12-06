@@ -49,6 +49,45 @@ class MockChat(BaseHTTPRequestHandler):
 
 
 class ReleaseTests(unittest.TestCase):
+    def test_registry_and_consolidated_adapters(self):
+        from infer import build_benchmark
+        from dhcg.params import bench_dic
+
+        self.assertEqual(set(bench_dic), {
+            "GSM8K", "AIME", "MATH-500", "GPQA", "MMLU_PRO", "HumanEval", "MBPP",
+            "DeepMath", "KodCode",
+        })
+        adapters = {}
+        for name, spec in bench_dic.items():
+            with self.subTest(dataset=name):
+                adapters[name], stem = build_benchmark(name)
+                self.assertEqual(stem, spec["benchmark_name"])
+                self.assertEqual(type(adapters[name]).__name__, spec["module_name"])
+
+        math = adapters["MATH-500"]
+        self.assertTrue(math.is_correct(math.parse_prediction(r"\boxed{12}"), "12"))
+        self.assertIn(r"\boxed{<final answer>}", math.build_generator_prompt("Add six and six.", []))
+        mmlu = adapters["MMLU_PRO"]
+        self.assertEqual(mmlu.choice_letters(), list("ABCDEFGHIJ"))
+        self.assertTrue(mmlu.is_correct(mmlu.parse_prediction('{"answer":"J"}'), "J"))
+
+    def test_kodcode_public_and_final_scorers(self):
+        from dhcg.benchmarks.kodcode import KodCodeBenchmark
+
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "kodcode_public_test.jsonl"
+            visible = "def test_zero():\n    assert twice(0) == 0"
+            path.write_text(json.dumps({"task_id": "demo", "entry_point": "twice", "test": visible}) + "\n")
+            adapter = KodCodeBenchmark("KodCode", temp, "")
+            problem = {"task_id": "demo", "entry_point": "twice", "prompt": "Double the input.",
+                       "test": "def test_two():\n    assert twice(2) == 4"}
+            gold = adapter.get_gold_answer(problem)
+            self.assertEqual(gold["public_tests"], [visible])
+            wrong = "def twice(x):\n    return 0"
+            self.assertTrue(adapter.run_public_tests(wrong, problem["prompt"], "twice")[0])
+            self.assertFalse(adapter.is_correct(wrong, gold))
+            self.assertTrue(adapter.is_correct("def twice(x):\n    return 2*x", gold))
+
     def test_full_supplied_split_and_role_preflight(self):
         with tempfile.TemporaryDirectory() as temp, ThreadingHTTPServer(("127.0.0.1", 0), MockChat) as server:
             server.calls = []
