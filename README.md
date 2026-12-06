@@ -5,44 +5,38 @@
 [![Paper: arXiv 2610.07835](https://img.shields.io/badge/arXiv-2610.07835-b31b1b.svg)](https://arxiv.org/abs/2610.07835)
 [![Quickstart: Run DHCG](https://img.shields.io/badge/Quickstart-Run%20DHCG-007ec6.svg)](#install-the-client)
 
-### Motivation
-
-<img src="docs/figures/motivation.png" width="640" alt="Three panels compare pruning a graph template, refining a workflow of predefined operators, and using Worker feedback to choose new roles and connections or finalize the answer.">
-
 </div>
 
-[Figure 1](https://arxiv.org/html/2610.07835v1#S1.F1) contrasts three ways to organize agents: prune a graph template, assemble a workflow from predefined operators, or build the graph as evidence arrives. DHCG takes the third approach.
+## Motivation
+
+<p align="center">
+  <img src="docs/figures/motivation.png" width="640" alt="Three panels compare pruning a graph template, refining a workflow of predefined operators, and building a graph from Worker feedback.">
+</p>
+
+[Figure 1](https://arxiv.org/html/2610.07835v1#S1.F1) compares three ways to organize a multi-agent system:
+
+- **(a) Graph-based:** Start with a graph template and learn which nodes and connections to keep. The links can change, but the roles come from the template.
+- **(b) Workflow-based:** Assemble and refine a sequence of predefined operators, such as a solver and a critic. The workflow specifies how those operators will work together.
+- **(c) DHCG:** Build the next layer *after* seeing what the current Workers produced. Their outputs guide which roles to create, which evidence each role needs, and whether another layer is needed at all.
 
 ## Overview
 
-DHCG starts each question without a fixed team or workflow. The **Planner** assigns the first Worker roles and reads their outputs. If more reasoning is needed, it creates another layer and routes selected evidence to each new Worker. Otherwise, it sends the selected outputs to the **Generator** for a final answer. The Planner learns when to expand or stop by comparing actions taken from the same state ([Figure 2](https://arxiv.org/html/2610.07835v1#S2.F2)).
-
-<p align="center">
-  <img src="docs/figures/framework.png" width="92%" alt="DHCG inference and training. Top: the Planner routes Worker outputs and decides whether to expand or finalize. Bottom: branching trajectories provide preference pairs for training the Planner.">
-</p>
+DHCG builds a separate collaboration graph for each question. The **Planner** decides how to organize the work, the **Workers** carry out the assigned roles, and the **Generator** synthesizes the selected outputs into an answer. The paper uses a fine-tuned Qwen3-8B as the Planner and the original Qwen3-8B for the Workers and Generator.
 
 **Authors:** Jie Ren, Jiakang Yuan, Chenyu Huang, Hezeer Ma, Jiayuan Fan, Tao Chen.
 
-[Main results](#main-results) · [Run all seven benchmarks](#run-dhcg-on-complete-benchmarks) · [Repository structure](#repository-structure)
+## Method
 
-## Main results
+<p align="center">
+  <img src="docs/figures/framework.png" width="92%" alt="Top: the Planner initializes roles and uses Worker outputs to expand or finalize the graph. Bottom: alternative decisions form a trajectory tree for action-aware Planner training.">
+</p>
 
-DHCG reaches **73.43% mean accuracy** across seven benchmarks: **+13.06 percentage points** over direct prompting (IO) and **+2.77 points** over MaAS, the strongest baseline on average. DHCG leads on six of seven benchmarks; LLM-Debate leads on GSM8K.
+[Figure 2](https://arxiv.org/html/2610.07835v1#S2.F2) shows how the graph is built at inference time and how the Planner learns those decisions.
 
-These are the accuracies (%) **reported in [Table 1](https://arxiv.org/html/2610.07835v1#S3.T1)**, not scores from a fresh run of this release. The main DHCG setup uses a trained Qwen3-8B Planner and the original Qwen3-8B for Workers and Generator. Each DHCG score averages three inference runs with the same Planner; the final column gives each benchmark equal weight.
+- **(a) Inference:** `INIT` assigns the first Worker roles. After reading their outputs, the Planner either chooses `EXPAND` and routes selected outputs to new roles, or chooses `FINALIZE` and passes the evidence needed for the Generator to answer.
+- **(b) Planner training:** Sample alternative decisions from the same state and score their downstream outcomes. When comparing `EXPAND` with `FINALIZE`, use discounted task reward without a token penalty. When comparing two decisions of the same type, also account for token cost. The resulting preference pairs train the Planner with DPO, weighted by the value gap.
 
-| Method | MBPP | HumanEval | MATH-500 | AIME | GSM8K | GPQA | MMLU-Pro | Average |
-|:--|--:|--:|--:|--:|--:|--:|--:|--:|
-| IO | 63.73 | 82.70 | 81.20 | 17.78 | 88.09 | 37.54 | 51.57 | 60.37 |
-| CoT | 70.48 | 85.75 | 84.60 | 18.89 | 92.58 | 39.90 | 54.29 | 63.78 |
-| CoT-SC | 71.36 | 86.01 | 88.47 | 25.56 | 93.90 | 52.02 | 64.95 | 68.90 |
-| LLM-Debate | 71.07 | 88.04 | 88.60 | 23.33 | **94.19** | 52.53 | 62.95 | 68.67 |
-| MacNet | 68.33 | 84.48 | 86.00 | 26.67 | 91.53 | 49.66 | 63.57 | 67.18 |
-| G-Designer | 78.59 | 85.49 | 87.80 | 25.56 | 93.37 | 53.54 | 66.38 | 70.10 |
-| ARG-Designer | 72.63 | 86.26 | 83.60 | 20.00 | 91.34 | 53.37 | 64.81 | 67.43 |
-| AFlow | 72.33 | 84.48 | 87.07 | 21.11 | 92.86 | 43.10 | 56.95 | 65.41 |
-| MaAS | 82.01 | 89.82 | 87.33 | 28.89 | 92.89 | 49.83 | 63.86 | 70.66 |
-| **DHCG** | **84.36** | **93.13** | **88.73** | **30.00** | 93.93 | **55.89** | **68.00** | **73.43** |
+[Run all seven benchmarks](#run-dhcg-on-complete-benchmarks) · [Repository structure](#repository-structure)
 
 **To evaluate:** install the client → configure model services (local vLLM **or** an existing API) → verify connectivity → prepare the selected data → run a complete benchmark or all seven. **Training is optional.** A base Planner runs the framework, but is not the trained Planner evaluated in the main paper. Neither base weights nor a trained adapter are in this repository.
 
