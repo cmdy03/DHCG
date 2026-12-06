@@ -1,14 +1,26 @@
 # DHCG: Dynamic Construction of Hierarchical Collaboration Graphs for LLM-Based Multi-Agent Reasoning
 
-**AAAI 2027** · [Paper](https://arxiv.org/abs/2610.07835) · Jie Ren, Jiakang Yuan, Chenyu Huang, Hezeer Ma, Jiayuan Fan, Tao Chen
+<div align="center">
 
-DHCG builds a collaboration graph for each question at inference time. The **Planner** assigns Worker roles and routes their outputs; it chooses whether to expand the graph or finalize it. The **Generator** combines the selected outputs into the answer scored by the benchmark.
+[![Conference: AAAI 2027](https://img.shields.io/badge/Conference-AAAI%202027-5c4b99.svg)](https://aaai.org/conference/aaai/aaai-27/)
+[![Paper: arXiv 2610.07835](https://img.shields.io/badge/arXiv-2610.07835-b31b1b.svg)](https://arxiv.org/abs/2610.07835)
+[![Quickstart: Run DHCG](https://img.shields.io/badge/Quickstart-Run%20DHCG-007ec6.svg)](#install-the-client)
+[![Data: 7 benchmarks](https://img.shields.io/badge/Data-7%20benchmarks-4c9c26.svg)](#prepare-the-evaluation-data)
+[![Training: Planner LoRA](https://img.shields.io/badge/Training-Planner%20LoRA-e67e22.svg)](#optional-train-your-own-planner)
 
-[Run DHCG](#install-the-client) · [Main results](#main-results) · [Train a Planner](#optional-train-your-own-planner) · [Repository structure](#repository-structure)
+### A Planner builds the collaboration graph as Workers report back
 
-![DHCG inference and training: the Planner routes Worker outputs, then learns when to expand or finalize from preference pairs.](docs/figures/framework.png)
+<img src="docs/figures/framework.png" alt="DHCG inference and training. Top: the Planner routes Worker outputs and decides whether to expand or finalize. Bottom: branching trajectories provide preference pairs for training the Planner." width="92%">
 
-[Figure 2 in the paper](https://arxiv.org/html/2610.07835v1#S2.F2). **Top:** after each Worker layer, the Planner either assigns new roles or sends selected outputs to the Generator. **Bottom:** branching trajectories provide the action comparisons used to train the Planner.
+</div>
+
+## Overview
+
+DHCG starts each question without a fixed team or workflow. The **Planner** assigns the first Worker roles and reads their outputs. If more reasoning is needed, it creates another layer and routes selected evidence to each new Worker. Otherwise, it sends the selected outputs to the **Generator** for a final answer. The Planner learns when to expand or stop by comparing actions taken from the same state ([Figure 2](https://arxiv.org/html/2610.07835v1#S2.F2)).
+
+**Authors:** Jie Ren, Jiakang Yuan, Chenyu Huang, Hezeer Ma, Jiayuan Fan, Tao Chen.
+
+[Main results](#main-results) · [Run all seven benchmarks](#run-dhcg-on-complete-benchmarks) · [Repository structure](#repository-structure)
 
 ## Main results
 
