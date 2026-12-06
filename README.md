@@ -7,8 +7,6 @@
 
 ### Motivation
 
-Intermediate results can change which agents are needed next and what they need to know.
-
 <img src="docs/figures/motivation.png" width="640" alt="Three panels compare pruning a graph template, refining a workflow of predefined operators, and using Worker feedback to choose new roles and connections or finalize the answer.">
 
 </div>
