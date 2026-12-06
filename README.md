@@ -23,8 +23,6 @@
 
 DHCG builds a separate collaboration graph for each question. The **Planner** decides how to organize the work, the **Workers** carry out the assigned roles, and the **Generator** synthesizes the selected outputs into an answer. The paper uses a fine-tuned Qwen3-8B as the Planner and the original Qwen3-8B for the Workers and Generator.
 
-**Authors:** Jie Ren, Jiakang Yuan, Chenyu Huang, Hezeer Ma, Jiayuan Fan, Tao Chen.
-
 ## Method
 
 <p align="center">
