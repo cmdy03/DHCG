@@ -334,13 +334,7 @@ DHCG/
 ├── requirements-train.txt               # additional GPU training dependencies
 ├── .gitignore                           # excludes keys, local splits, weights and run outputs
 ├── README.md                            # setup, evaluation, training and citation
-├── LICENSE                              # MIT license for original DHCG code
-├── THIRD_PARTY.md                       # terms for benchmarks and other third-party materials
-└── licenses/
-    ├── AFlow-MIT.txt
-    ├── DeepMath-MIT.txt
-    ├── GSM8K-MIT.txt
-    └── HumanEval-MIT.txt
+└── LICENSE                              # MIT license for original DHCG code
 ```
 
 The three public-test files are unchanged experimental inputs, not three extra benchmarks. HumanEval/MBPP allow up to two Generator repairs on available visible tests; final scoring uses the benchmark scorer. The math Worker Python tool is off and there is no extra mathematical final-verification step. To check a fresh clone offline: `python scripts/prepare_data.py --verify bundled` and `python -m unittest discover -s tests -v`.
@@ -356,4 +350,122 @@ The three public-test files are unchanged experimental inputs, not three extra b
 }
 ```
 
-Original DHCG code: [MIT](LICENSE). Third-party code, benchmarks and models are **not** relicensed by this repository; see [third-party notices](THIRD_PARTY.md), including the noncommercial terms for KodCode.
+Original DHCG code: [MIT](LICENSE). Third-party materials retain their own terms; the KodCode data are for noncommercial use under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/).
+
+<details>
+<summary>Third-party notices and licenses</summary>
+
+The root MIT license applies to the DHCG authors' original code and documentation. It does not grant rights in third-party benchmarks, model weights, or pre-existing source material. This repository contains no model weights. Use the upstream papers and dataset cards when citing or redistributing data.
+
+| Material | Attribution and terms | What DHCG distributes |
+|---|---|---|
+| [GSM8K](https://github.com/openai/grade-school-math) | Cobbe et al., OpenAI; [MIT notice](#gsm8k-mit-notice) | Paper evaluation subset in the DHCG schema. |
+| [HumanEval](https://github.com/openai/human-eval) | Chen et al., OpenAI; [MIT notice](#humaneval-mit-notice) | Paper evaluation subset and associated visible tests. |
+| [Mostly Basic Python Problems](https://huggingface.co/datasets/google-research-datasets/mbpp) | Austin et al., Google Research; [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Selected tasks and tests, adapted to the evaluation schema. |
+| [AFlow](https://github.com/FoundationAgents/AFlow) | Zhang et al., FoundationAgents; [MIT notice](#aflow-mit-notice) | Acknowledgment for benchmark evaluation conventions and the HumanEval/MBPP visible-test collections adapted for the experiments. |
+| [DeepMath-103K](https://huggingface.co/datasets/zwhe99/DeepMath-103K) | He et al.; [MIT notice](#deepmath-mit-notice) | Selected 2,000 problems, final answers and metadata for rollout collection. |
+| [KodCode-V1](https://huggingface.co/datasets/KodCode/KodCode-V1) | Xu et al.; [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) | Selected 2,000 prompts with scoring tests, plus a separate derived visible-test file. The **noncommercial** condition still applies to these data. |
+
+For [AIME 2025](https://huggingface.co/datasets/math-ai/aime25) (Mathematical Association of America), [MATH-500](https://huggingface.co/datasets/HuggingFaceH4/MATH-500), [GPQA Diamond](https://huggingface.co/datasets/Idavidrein/gpqa) (Rein et al.) and [MMLU-Pro](https://huggingface.co/datasets/TIGER-Lab/MMLU-Pro) (Wang et al.), the public repository contains only reconstruction metadata and software. Obtain and use the upstream material under its terms. In particular, respect GPQA's request not to publish examples in plaintext or images online; do not post logs that reproduce the questions.
+
+The example model is [Qwen3-8B](https://huggingface.co/Qwen/Qwen3-8B). Model downloads, adapters, hosted providers and third-party Python dependencies are governed by their own terms.
+
+## Third-party MIT notices
+
+### AFlow MIT notice
+
+MIT License
+
+Copyright (c) 2025 FoundationAgents
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+### DeepMath MIT notice
+
+MIT License
+
+Copyright (c) 2025 Zhiwei He
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+### GSM8K MIT notice
+
+MIT License
+
+Copyright (c) 2021 OpenAI
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+### HumanEval MIT notice
+
+The MIT License
+
+Copyright (c) OpenAI (https://openai.com)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+</details>
