@@ -4,8 +4,6 @@
 
 [![Paper: arXiv 2610.07835](https://img.shields.io/badge/arXiv-2610.07835-b31b1b.svg)](https://arxiv.org/abs/2610.07835)
 [![Quickstart: Run DHCG](https://img.shields.io/badge/Quickstart-Run%20DHCG-007ec6.svg)](#install-the-client)
-[![Data: 7 benchmarks](https://img.shields.io/badge/Data-7%20benchmarks-4c9c26.svg)](#prepare-the-evaluation-data)
-[![Training: Planner LoRA](https://img.shields.io/badge/Training-Planner%20LoRA-e67e22.svg)](#optional-train-your-own-planner)
 
 ### A Planner builds the collaboration graph as Workers report back
 
