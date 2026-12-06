@@ -4,6 +4,40 @@
 
 DHCG builds a collaboration graph for each question at inference time. The **Planner** assigns Worker roles and routes their outputs; it chooses whether to expand the graph or finalize it. The **Generator** combines the selected outputs into the answer scored by the benchmark.
 
+[Run DHCG](#install-the-client) · [Main results](#main-results) · [Train a Planner](#optional-train-your-own-planner) · [Repository structure](#repository-structure)
+
+![DHCG inference and training: the Planner routes Worker outputs, then learns when to expand or finalize from preference pairs.](docs/figures/framework.png)
+
+[Figure 2 in the paper](https://arxiv.org/html/2610.07835v1#S2.F2). **Top:** after each Worker layer, the Planner either assigns new roles or sends selected outputs to the Generator. **Bottom:** branching trajectories provide the action comparisons used to train the Planner.
+
+## Main results
+
+DHCG reaches **73.43% mean accuracy** across seven benchmarks: **+13.06 percentage points** over direct prompting (IO) and **+2.77 points** over MaAS, the strongest baseline on average. DHCG leads on six of seven benchmarks; LLM-Debate leads on GSM8K.
+
+These are the accuracies (%) **reported in [Table 1](https://arxiv.org/html/2610.07835v1#S3.T1)**, not scores from a fresh run of this release. The main DHCG setup uses a trained Qwen3-8B Planner and the original Qwen3-8B for Workers and Generator. Each DHCG score averages three inference runs with the same Planner; the final column gives each benchmark equal weight.
+
+| Method | MBPP | HumanEval | MATH-500 | AIME | GSM8K | GPQA | MMLU-Pro | Average |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|
+| IO | 63.73 | 82.70 | 81.20 | 17.78 | 88.09 | 37.54 | 51.57 | 60.37 |
+| CoT | 70.48 | 85.75 | 84.60 | 18.89 | 92.58 | 39.90 | 54.29 | 63.78 |
+| CoT-SC | 71.36 | 86.01 | 88.47 | 25.56 | 93.90 | 52.02 | 64.95 | 68.90 |
+| LLM-Debate | 71.07 | 88.04 | 88.60 | 23.33 | **94.19** | 52.53 | 62.95 | 68.67 |
+| MacNet | 68.33 | 84.48 | 86.00 | 26.67 | 91.53 | 49.66 | 63.57 | 67.18 |
+| G-Designer | 78.59 | 85.49 | 87.80 | 25.56 | 93.37 | 53.54 | 66.38 | 70.10 |
+| ARG-Designer | 72.63 | 86.26 | 83.60 | 20.00 | 91.34 | 53.37 | 64.81 | 67.43 |
+| AFlow | 72.33 | 84.48 | 87.07 | 21.11 | 92.86 | 43.10 | 56.95 | 65.41 |
+| MaAS | 82.01 | 89.82 | 87.33 | 28.89 | 92.89 | 49.83 | 63.86 | 70.66 |
+| **DHCG** | **84.36** | **93.13** | **88.73** | **30.00** | 93.93 | **55.89** | **68.00** | **73.43** |
+
+<details>
+<summary>Cross-worker generalization (Figure 3)</summary>
+
+![Accuracy of DHCG and single-model CoT on six benchmarks with DeepSeek-V4-Pro and GPT-5.4-mini Workers.](docs/figures/worker-generalization.png)
+
+[Figure 3 in the paper](https://arxiv.org/html/2610.07835v1#S4.F3) keeps the trained Planner fixed and changes the Worker model. The largest gain over the corresponding model's CoT baseline is on MBPP: **+13.19 points** for DeepSeek-V4-Pro and **+14.96 points** for GPT-5.4-mini.
+
+</details>
+
 **To evaluate:** install the client → configure model services (local vLLM **or** an existing API) → verify connectivity → prepare the selected data → run a complete benchmark or all seven. **Training is optional.** A base Planner runs the framework, but is not the trained Planner evaluated in the main paper. Neither base weights nor a trained adapter are in this repository.
 
 ## Install the client
@@ -247,41 +281,76 @@ The training defaults are rank 16, alpha 32 and dropout 0.05. They target the at
 
 ## Repository structure
 
+The tree shows a fresh clone. Four evaluation files marked `[local]` appear **only after data preparation**; they are not distributed in Git.
+
 ```text
-config/default.yaml                 # endpoints, model aliases, decoding, tools, and rollout limits
-infer.py                            # graph construction, routing, generation, and benchmark evaluation
-generate_action_tree_rollouts.py    # branching Planner rollouts on the two training pools
-build_action_aware_dpo_pairs.py     # recursive backup and action-aware preference construction
-dpo_pair_utils.py                   # shared rollout parsing, filtering, and state grouping
-train_planner_ato_dpo.py            # value-weighted DPO trainer for Planner LoRA
-requirements.txt                    # inference and scoring dependencies
-requirements-train.txt              # extends the client dependencies for GPU training
-scripts/check_endpoints.py          # check each role before spending a benchmark run
-scripts/prepare_data.py             # restore local-only data and verify ordered splits
-data/splits.json                    # counts, ordered split fingerprints and reconstruction metadata
-data/eval/                          # *_test.jsonl for the seven benchmarks (four materialized locally)
-data/train/                         # deepmath_validate.jsonl and kodcode_validate.jsonl
-data/humaneval_public_test.jsonl    # visible HumanEval tests, stored separately (160 source rows)
-data/mbpp_public_test.jsonl         # visible MBPP tests (428 source rows)
-data/kodcode_public_test.jsonl      # visible tests for the 2,000 KodCode tasks
-dhcg/
-  __init__.py                       # package entry
-  params.py                         # maps CLI names to dataset adapters
-  planner_prompts.py                # INIT, EXPAND and FINALIZE instructions
-  python_tool.py                    # optional Worker Python tool; off by default
-  code_feedback.py                  # bounded syntax and visible-test feedback for code Workers
-  training.py                       # shared tokenizer, model, LoRA and data-split helpers
-  benchmarks/
-    __init__.py, benchmark.py       # adapter package, shared interface and JSONL loading
-    generator_prompts.py            # final-answer aggregation and code extraction
-    aime.py, gsm8k.py, gpqa.py      # parsing and scoring for the named datasets
-    math.py, math500.py             # math equivalence and MATH-500 adapter
-    mmlu.py, mmlu_pro.py            # choice parsing and MMLU-Pro adapter
-    humaneval.py, mbpp.py           # visible feedback and final test scoring
-    apps_humaneval_like.py          # shared HumanEval-like execution helper for KodCode
-    deepmath.py, kodcode.py         # adapters for the training pools
-tests/test_release.py               # offline smoke tests; no weights or benchmark questions needed
-LICENSE, THIRD_PARTY.md, licenses/  # original code license and separate upstream notices
+DHCG/
+├── infer.py                             # run the graph and score benchmark predictions
+├── generate_action_tree_rollouts.py     # collect branching Planner trajectories
+├── build_action_aware_dpo_pairs.py      # compare actions by their backed-up returns
+├── dpo_pair_utils.py                    # parse and group rollout records
+├── train_planner_ato_dpo.py             # fit the Planner LoRA with weighted DPO
+├── config/
+│   └── default.yaml                     # endpoints, model aliases, decoding and tool settings
+├── scripts/
+│   ├── check_endpoints.py               # verify Planner, Worker and Generator connectivity
+│   └── prepare_data.py                  # reconstruct local splits and verify their fingerprints
+├── data/
+│   ├── splits.json                      # record counts, fingerprints and reconstruction metadata
+│   ├── eval/                            # seven paper evaluation splits
+│   │   ├── aime_test.jsonl              # [local] AIME 2025
+│   │   ├── gpqa_test.jsonl              # [local] GPQA Diamond
+│   │   ├── gsm8k_test.jsonl
+│   │   ├── humaneval_test.jsonl
+│   │   ├── math500_test.jsonl           # [local] MATH-500
+│   │   ├── mbpp_test.jsonl
+│   │   └── mmlu_pro_test.jsonl          # [local] MMLU-Pro
+│   ├── train/                           # two training pools for rollout collection
+│   │   ├── deepmath_validate.jsonl
+│   │   └── kodcode_validate.jsonl
+│   ├── humaneval_public_test.jsonl      # visible tests for HumanEval
+│   ├── mbpp_public_test.jsonl           # visible tests for MBPP
+│   └── kodcode_public_test.jsonl        # visible tests for KodCode
+├── dhcg/
+│   ├── __init__.py                      # framework package
+│   ├── params.py                        # benchmark registry used by the entry points
+│   ├── planner_prompts.py               # Planner instructions for INIT, EXPAND and FINALIZE
+│   ├── code_feedback.py                 # bounded syntax and visible-test feedback
+│   ├── python_tool.py                   # optional Worker tool (off by default)
+│   ├── training.py                      # tokenizer, model, LoRA and data-split helpers
+│   └── benchmarks/
+│       ├── __init__.py                  # benchmark adapter package
+│       ├── benchmark.py                 # common adapter interface and JSONL loader
+│       ├── generator_prompts.py         # answer aggregation and code extraction
+│       ├── aime.py                      # AIME integer-answer parsing and scoring
+│       ├── gsm8k.py                     # GSM8K numeric answers
+│       ├── gpqa.py                      # GPQA multiple-choice answers
+│       ├── math.py                      # shared math normalization and equivalence
+│       ├── math500.py                   # MATH-500 adapter
+│       ├── mmlu.py                      # shared multiple-choice parsing
+│       ├── mmlu_pro.py                  # MMLU-Pro adapter
+│       ├── humaneval.py                 # HumanEval code evaluation and visible-test repair
+│       ├── mbpp.py                      # MBPP code evaluation and visible-test repair
+│       ├── apps_humaneval_like.py       # code execution helper used by KodCode
+│       ├── deepmath.py                  # DeepMath rollout scoring
+│       └── kodcode.py                   # KodCode rollout scoring
+├── docs/
+│   └── figures/
+│       ├── framework.png                # paper Figure 2: inference and Planner training
+│       └── worker-generalization.png    # paper Figure 3: transfer to other Workers
+├── tests/
+│   └── test_release.py                  # offline checks with synthetic data and a mock API
+├── requirements.txt                     # inference and scoring
+├── requirements-train.txt               # additional GPU training dependencies
+├── .gitignore                           # excludes keys, local splits, weights and run outputs
+├── README.md                            # setup, evaluation, training and citation
+├── LICENSE                              # MIT license for original DHCG code
+├── THIRD_PARTY.md                       # terms for benchmarks and other third-party materials
+└── licenses/
+    ├── AFlow-MIT.txt
+    ├── DeepMath-MIT.txt
+    ├── GSM8K-MIT.txt
+    └── HumanEval-MIT.txt
 ```
 
 The three public-test files are unchanged experimental inputs, not three extra benchmarks. HumanEval/MBPP allow up to two Generator repairs on available visible tests; final scoring uses the benchmark scorer. The math Worker Python tool is off and there is no extra mathematical final-verification step. To check a fresh clone offline: `python scripts/prepare_data.py --verify bundled` and `python -m unittest discover -s tests -v`.
