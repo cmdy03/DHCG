@@ -5,27 +5,27 @@
 [![Paper: arXiv 2610.07835](https://img.shields.io/badge/arXiv-2610.07835-b31b1b.svg)](https://arxiv.org/abs/2610.07835)
 [![Quickstart: Run DHCG](https://img.shields.io/badge/Quickstart-Run%20DHCG-007ec6.svg)](#install-the-client)
 
-### A Planner builds the collaboration graph as Workers report back
+### Motivation
 
-<img src="docs/figures/framework.png" alt="DHCG inference and training. Top: the Planner routes Worker outputs and decides whether to expand or finalize. Bottom: branching trajectories provide preference pairs for training the Planner." width="92%">
+Why choose every role and connection before seeing what the first Workers find?
+
+<img src="docs/figures/motivation.png" width="640" alt="Three panels compare pruning a graph template, refining a workflow of predefined operators, and using Worker feedback to choose new roles and connections or finalize the answer.">
 
 </div>
+
+[Figure 1](https://arxiv.org/html/2610.07835v1#S1.F1) contrasts three ways to organize agents: prune a graph template, assemble a workflow from predefined operators, or build the graph as evidence arrives. DHCG takes the third approach.
 
 ## Overview
 
 DHCG starts each question without a fixed team or workflow. The **Planner** assigns the first Worker roles and reads their outputs. If more reasoning is needed, it creates another layer and routes selected evidence to each new Worker. Otherwise, it sends the selected outputs to the **Generator** for a final answer. The Planner learns when to expand or stop by comparing actions taken from the same state ([Figure 2](https://arxiv.org/html/2610.07835v1#S2.F2)).
 
+<p align="center">
+  <img src="docs/figures/framework.png" width="92%" alt="DHCG inference and training. Top: the Planner routes Worker outputs and decides whether to expand or finalize. Bottom: branching trajectories provide preference pairs for training the Planner.">
+</p>
+
 **Authors:** Jie Ren, Jiakang Yuan, Chenyu Huang, Hezeer Ma, Jiayuan Fan, Tao Chen.
 
 [Main results](#main-results) · [Run all seven benchmarks](#run-dhcg-on-complete-benchmarks) · [Repository structure](#repository-structure)
-
-### Motivation
-
-[Figure 1](https://arxiv.org/html/2610.07835v1#S1.F1) contrasts three ways to organize agents: prune a graph template, assemble a workflow from predefined operators, or build the graph as evidence arrives. DHCG takes the third approach: each round of Worker feedback tells the Planner what expertise is still needed, which outputs to pass on, and whether to stop.
-
-<p align="center">
-  <img src="docs/figures/motivation.png" width="640" alt="Three panels compare pruning a graph template, refining a workflow of predefined operators, and using Worker feedback to choose new roles and connections or finalize the answer.">
-</p>
 
 ## Main results
 
