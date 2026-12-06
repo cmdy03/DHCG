@@ -72,7 +72,7 @@
   });
   function clock(){
     clearTimeout(timer);timer=null;
-    if(auto&&visible&&!document.hidden&&(!hover||explicit))timer=setTimeout(()=>select((index+1)%slides.length,false),5000);
+    if(auto&&visible&&!document.hidden&&(!hover||explicit))timer=setTimeout(()=>select((index+1)%slides.length,false),4000);
     toggle.textContent=auto?"Pause":"Play";toggle.setAttribute("aria-label",auto?"Pause graph rotation":"Play graph rotation");
   }
   function select(i,manual,animate=true){
