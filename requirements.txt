@@ -1,0 +1,6 @@
+PyYAML>=6.0,<7
+requests>=2.31,<3
+termcolor>=2.4,<4
+sympy>=1.12,<2
+antlr4-python3-runtime>=4.11,<4.12
+pytest>=8,<10

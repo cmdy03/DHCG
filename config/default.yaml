@@ -1,0 +1,61 @@
+# Local OpenAI-compatible endpoints. API secrets are read from the environment.
+planner:
+  base_url: http://127.0.0.1:8000/v1
+  model: planner
+  api_key: env:DHCG_API_KEY
+  temperature: 0.3
+  top_p: 0.95
+  max_tokens: 4096
+  timeout: 300
+  retry_rounds: 3
+  max_width: 5
+  # K=3 is used only by trajectory collection; evaluation samples one action.
+  expand_num: 3
+  expand_num_inference: 1
+
+worker:
+  base_url: http://127.0.0.1:8001/v1
+  model: worker
+  api_key: env:DHCG_API_KEY
+  temperature: 0.7
+  top_p: 0.95
+  max_tokens: 6144
+  timeout: 300
+  retry_rounds: 3
+  send_chat_template_kwargs: false
+  truncation_retry_rounds: 2
+
+generator:
+  base_url: http://127.0.0.1:8001/v1
+  model: worker
+  api_key: env:DHCG_API_KEY
+  temperature: 0.3
+  top_p: 0.95
+  max_tokens: 4096
+  timeout: 300
+  retry_rounds: 3
+  send_chat_template_kwargs: false
+  visible_test_repair: true
+  max_repair_rounds: 2
+  repair_max_tokens: 1024
+
+tools:
+  python:
+    enabled: false
+    datasets: [GSM8K, AIME, MATH-500, DeepMath]
+    timeout: 5
+    max_executable_calls: 1
+    max_code_chars: 4000
+    max_output_chars: 4000
+    include_code_in_result: false
+    enable_on_code_datasets: false
+  code_feedback:
+    enabled: true
+    datasets: [HumanEval, MBPP, KodCode]
+    timeout: 15
+    max_candidates_per_role: 1
+    max_code_chars: 12000
+    max_feedback_chars: 2000
+
+rollout:
+  max_depth: 5
