@@ -29,15 +29,6 @@ These are the accuracies (%) **reported in [Table 1](https://arxiv.org/html/2610
 | MaAS | 82.01 | 89.82 | 87.33 | 28.89 | 92.89 | 49.83 | 63.86 | 70.66 |
 | **DHCG** | **84.36** | **93.13** | **88.73** | **30.00** | 93.93 | **55.89** | **68.00** | **73.43** |
 
-<details>
-<summary>Cross-worker generalization (Figure 3)</summary>
-
-![Accuracy of DHCG and single-model CoT on six benchmarks with DeepSeek-V4-Pro and GPT-5.4-mini Workers.](docs/figures/worker-generalization.png)
-
-[Figure 3 in the paper](https://arxiv.org/html/2610.07835v1#S4.F3) keeps the trained Planner fixed and changes the Worker model. The largest gain over the corresponding model's CoT baseline is on MBPP: **+13.19 points** for DeepSeek-V4-Pro and **+14.96 points** for GPT-5.4-mini.
-
-</details>
-
 **To evaluate:** install the client → configure model services (local vLLM **or** an existing API) → verify connectivity → prepare the selected data → run a complete benchmark or all seven. **Training is optional.** A base Planner runs the framework, but is not the trained Planner evaluated in the main paper. Neither base weights nor a trained adapter are in this repository.
 
 ## Install the client
@@ -336,8 +327,7 @@ DHCG/
 │       └── kodcode.py                   # KodCode rollout scoring
 ├── docs/
 │   └── figures/
-│       ├── framework.png                # paper Figure 2: inference and Planner training
-│       └── worker-generalization.png    # paper Figure 3: transfer to other Workers
+│       └── framework.png                # paper Figure 2: inference and Planner training
 ├── tests/
 │   └── test_release.py                  # offline checks with synthetic data and a mock API
 ├── requirements.txt                     # inference and scoring
