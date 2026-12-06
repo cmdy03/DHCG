@@ -8,7 +8,7 @@
 <title>DHCG · Dynamic Hierarchical Collaboration Graphs</title>
 <link rel="icon" href="mark.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="experiments.css">
-<script defer src="vendor/katex.min.js"></script><script defer src="traces.js"></script><script defer src="app.js"></script><script defer src="plot-data.js"></script><script defer src="experiments.js"></script>
+<script defer src="vendor/katex.min.js"></script><script defer src="traces.js"></script><script defer src="app.js"></script><script defer src="gallery.js"></script><script defer src="plot-data.js"></script><script defer src="experiments.js"></script>
 </head><body>
 <a href="#explorer" class="skip">Skip to trace explorer</a>
 <header class="mast"><div class="wrap mast-inner">
@@ -38,8 +38,8 @@
     </div>
     <div class="actions"><a class="btn primary" href="#explorer">Explore the traces</a><a class="btn outline" href="https://arxiv.org/abs/2610.07835">Read the paper</a><a class="btn outline" href="https://github.com/cmdy03/DHCG">Code</a></div>
   </div>
-  <figure class="cover">
-    <div class="folio"><span class="mono">GRAPH DETAIL</span><span>Recorded route</span></div>
+  <figure class="cover" id="route-gallery" aria-label="Recorded graph examples">
+    <div class="folio"><span class="mono">GRAPH DETAIL</span><span>Recorded route <span class="mono gallery-counter"></span></span></div>
     <h2>One branch reaches the answer.</h2>
     <div class="cover-chart"><svg viewBox="0 0 460 189" role="img" aria-labelledby="cover-title cover-desc">
       <title id="cover-title">A three-layer graph from MBPP task 445</title><desc id="cover-desc">Two parallel implementations lead to two repairs. The Planner forwards the lower path to a structure-preservation Worker and then to the Generator. The upper path was also executed.</desc>
@@ -56,6 +56,11 @@
       <g class="cover-label"><text x="48" y="83">Validation</text><text x="174" y="83">Type repair</text><text x="48" y="161">Multiply</text><text x="174" y="161">Handle nesting</text><text x="302" y="123">Restore shape</text><text x="417" y="123">Generate</text></g>
     </svg></div>
     <figcaption><span><span class="mono case-tag">MBPP / 445</span><span class="cover-cap">Nested tuple multiplication</span></span><a href="#case=mbpp-49">Replay case</a></figcaption>
+    <div class="gallery-controls" hidden>
+      <div class="gallery-pages" role="group" aria-label="Choose a graph example"></div>
+      <button class="gallery-motion" type="button">Pause</button>
+    </div>
+    <span class="sr-only gallery-announce" role="status"></span>
   </figure>
 </section>
 <section id="explorer" class="section explorer">
