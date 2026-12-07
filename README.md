@@ -274,67 +274,26 @@ The training defaults are rank 16, alpha 32 and dropout 0.05. They target the at
 
 ## Repository structure
 
-The tree shows the `main` branch. Each of the seven evaluation benchmarks and two rollout-training benchmarks has its own adapter under `dhcg/benchmarks/`. Four evaluation files marked `[local]` appear **only after data preparation**; they are not distributed in Git.
+Key paths in a fresh clone. See [Prepare the evaluation data](#prepare-the-evaluation-data) for the four additional evaluation splits.
 
 ```text
 DHCG/
-├── infer.py                             # run the graph and score benchmark predictions
-├── generate_action_tree_rollouts.py     # collect branching Planner trajectories
-├── build_action_aware_dpo_pairs.py      # compare actions by their backed-up returns
-├── dpo_pair_utils.py                    # parse and group rollout records
-├── train_planner_ato_dpo.py             # fit the Planner LoRA with weighted DPO
-├── config/
-│   └── default.yaml                     # endpoints, model aliases, decoding and tool settings
-├── scripts/
-│   ├── check_endpoints.py               # verify Planner, Worker and Generator connectivity
-│   └── prepare_data.py                  # reconstruct local splits and verify their fingerprints
-├── data/
-│   ├── splits.json                      # record counts, fingerprints and reconstruction metadata
-│   ├── eval/                            # seven paper evaluation splits
-│   │   ├── aime_test.jsonl              # [local] AIME 2025
-│   │   ├── gpqa_test.jsonl              # [local] GPQA Diamond
-│   │   ├── gsm8k_test.jsonl
-│   │   ├── humaneval_test.jsonl
-│   │   ├── math500_test.jsonl           # [local] MATH-500
-│   │   ├── mbpp_test.jsonl
-│   │   └── mmlu_pro_test.jsonl          # [local] MMLU-Pro
-│   ├── train/                           # two training pools for rollout collection
-│   │   ├── deepmath_validate.jsonl
-│   │   └── kodcode_validate.jsonl
-│   ├── humaneval_public_test.jsonl      # visible tests for HumanEval
-│   ├── mbpp_public_test.jsonl           # visible tests for MBPP
-│   └── kodcode_public_test.jsonl        # visible tests for KodCode
+├── infer.py                          # run and score a benchmark
+├── generate_action_tree_rollouts.py  # collect Planner trajectories
+├── build_action_aware_dpo_pairs.py   # turn trajectories into preference pairs
+├── train_planner_ato_dpo.py          # train the Planner LoRA
+├── config/default.yaml               # model endpoints and inference settings
 ├── dhcg/
-│   ├── __init__.py                      # framework package
-│   ├── params.py                        # benchmark registry used by the entry points
-│   ├── planner_prompts.py               # Planner instructions for INIT, EXPAND and FINALIZE
-│   ├── code_feedback.py                 # bounded syntax and visible-test feedback
-│   ├── python_tool.py                   # optional Worker tool (off by default)
-│   ├── training.py                      # tokenizer, model, LoRA and data-split helpers
-│   └── benchmarks/
-│       ├── __init__.py                  # benchmark adapter package
-│       ├── benchmark.py                 # common adapter interface and JSONL loader
-│       ├── generator_prompts.py         # answer aggregation and code extraction
-│       ├── aime.py                      # AIME integer-answer parsing and scoring
-│       ├── gsm8k.py                     # GSM8K numeric answers
-│       ├── gpqa.py                      # GPQA multiple-choice answers
-│       ├── math500.py                   # MATH-500 prompts, normalization and equivalence
-│       ├── mmlu_pro.py                  # MMLU-Pro prompts and A–J answer scoring
-│       ├── humaneval.py                 # HumanEval code evaluation and visible-test repair
-│       ├── mbpp.py                      # MBPP code evaluation and visible-test repair
-│       ├── deepmath.py                  # DeepMath rollout scoring
-│       └── kodcode.py                   # KodCode prompts, visible tests and rollout scoring
-├── docs/
-│   └── figures/
-│       ├── motivation.png               # paper Figure 1: three ways to organize agents
-│       └── framework.png                # paper Figure 2: inference and Planner training
-├── tests/
-│   └── test_release.py                  # offline checks with synthetic data and a mock API
-├── requirements.txt                     # inference and scoring
-├── requirements-train.txt               # additional GPU training dependencies
-├── .gitignore                           # excludes keys, local splits, weights and run outputs
-├── README.md                            # setup, evaluation, training and citation
-└── LICENSE                              # license and attribution
+│   └── benchmarks/                   # adapters for 7 evaluation and 2 training benchmarks
+├── data/                             # also contains visible tests for HumanEval, MBPP and KodCode
+│   ├── eval/                         # bundled splits: GSM8K, HumanEval and MBPP
+│   ├── train/                        # rollout pools: DeepMath and KodCode
+│   └── splits.json                   # split sizes, ordering and checksums
+├── scripts/
+│   ├── prepare_data.py               # reconstruct and verify benchmark splits
+│   └── check_endpoints.py            # check model connectivity
+├── tests/                            # offline release checks
+└── docs/figures/                     # paper figures used in this README
 ```
 
 The three public-test files are unchanged experimental inputs, not three extra benchmarks. HumanEval/MBPP allow up to two Generator repairs on available visible tests; final scoring uses the benchmark scorer. The math Worker Python tool is off and there is no extra mathematical final-verification step. To check a fresh clone offline: `python scripts/prepare_data.py --verify bundled` and `python -m unittest discover -s tests -v`.
