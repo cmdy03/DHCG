@@ -18,6 +18,10 @@ DHCG builds a collaboration graph for each question, using Worker feedback to de
 
 The **Planner** decides how to organize the work, the **Workers** carry out the assigned roles, and the **Generator** synthesizes the selected outputs into an answer. The paper uses a fine-tuned Qwen3-8B as the Planner and the original Qwen3-8B for the Workers and Generator.
 
+- **Dynamic roles and routing.** The Planner creates complementary roles for each new layer and selects the earlier outputs relevant to each role. Workers in the same layer can then reason in parallel from different evidence.
+- **Adaptive graph size.** After each layer, the Planner decides whether the available evidence is sufficient. It can recruit another set of Workers or pass selected outputs to the Generator for a final answer.
+- **Action-aware Planner training.** The Planner learns from alternative decisions made at the same state. Decisions to expand or stop are compared by downstream task reward; alternatives of the same action type are compared using both task reward and token cost.
+
 [Run all seven benchmarks](#run-dhcg-on-complete-benchmarks) · [Repository structure](#repository-structure)
 
 **To evaluate:** install the client → configure model services (local vLLM **or** an existing API) → verify connectivity → prepare the selected data → run a complete benchmark or all seven. **Training is optional.** A base Planner runs the framework, but is not the trained Planner evaluated in the main paper. Neither base weights nor a trained adapter are in this repository.
