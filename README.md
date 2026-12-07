@@ -8,6 +8,10 @@
 
 </div>
 
+<p align="center">
+  <img src="docs/figures/framework.png" width="92%" alt="Top: the Planner initializes roles and uses Worker outputs to expand or finalize the graph. Bottom: alternative decisions form a trajectory tree for action-aware Planner training.">
+</p>
+
 ## Overview
 
 DHCG constructs a hierarchical collaboration graph while a question is being solved. Each node represents a Worker with a task-specific role, and each edge specifies which earlier output that Worker receives. The graph takes shape one layer at a time through three design choices:
@@ -15,10 +19,6 @@ DHCG constructs a hierarchical collaboration graph while a question is being sol
 - **Dynamic roles and routing.** The Planner creates complementary roles for each new layer and selects the earlier outputs relevant to each role. Workers in the same layer can then reason in parallel from different evidence.
 - **Adaptive graph size.** After each layer, the Planner decides whether the available evidence is sufficient. It can recruit another set of Workers or pass selected outputs to the Generator for a final answer.
 - **Action-aware Planner training.** The Planner learns from alternative decisions made at the same state. Decisions to expand or stop are compared by downstream task reward; alternatives of the same action type are compared using both task reward and token cost.
-
-<p align="center">
-  <img src="docs/figures/framework.png" width="92%" alt="Top: the Planner initializes roles and uses Worker outputs to expand or finalize the graph. Bottom: alternative decisions form a trajectory tree for action-aware Planner training.">
-</p>
 
 [Run all seven benchmarks](#run-dhcg-on-complete-benchmarks) · [Repository structure](#repository-structure)
 
