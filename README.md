@@ -8,18 +8,6 @@
 
 </div>
 
-## Motivation
-
-<p align="center">
-  <img src="docs/figures/motivation.png" width="640" alt="Three panels compare pruning a graph template, refining a workflow of predefined operators, and building a graph from Worker feedback.">
-</p>
-
-Figure 1 compares three ways to organize a multi-agent system:
-
-- **(a) Graph-based:** Start with a graph template and learn which nodes and connections to keep. The links can change, but the roles come from the template.
-- **(b) Workflow-based:** Assemble and refine a sequence of predefined operators, such as a solver and a critic. The workflow specifies how those operators will work together.
-- **(c) Feedback-driven Graph Construction (Ours):** Build the next layer *after* seeing what the current Workers produced. Their outputs guide which roles to create, which evidence each role needs, and whether another layer is needed at all.
-
 ## Overview
 
 DHCG constructs a hierarchical collaboration graph while a question is being solved. Each node represents a Worker with a task-specific role, and each edge specifies which earlier output that Worker receives. The graph takes shape one layer at a time through three design choices:
