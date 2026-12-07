@@ -1,4 +1,7 @@
-# [AAAI 2027] DHCG: Dynamic Construction of Hierarchical Collaboration Graphs for LLM-Based Multi-Agent Reasoning
+<h3 align="center">
+  <img src="docs/figures/dhcg-wordmark.svg" width="300" alt="DHCG"><br>
+  Dynamic Construction of Hierarchical Collaboration Graphs · AAAI 2027
+</h3>
 
 <div align="center">
 
