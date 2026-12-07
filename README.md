@@ -16,16 +16,9 @@ DHCG constructs a hierarchical collaboration graph while a question is being sol
 - **Adaptive graph size.** After each layer, the Planner decides whether the available evidence is sufficient. It can recruit another set of Workers or pass selected outputs to the Generator for a final answer.
 - **Action-aware Planner training.** The Planner learns from alternative decisions made at the same state. Decisions to expand or stop are compared by downstream task reward; alternatives of the same action type are compared using both task reward and token cost.
 
-## Method
-
 <p align="center">
   <img src="docs/figures/framework.png" width="92%" alt="Top: the Planner initializes roles and uses Worker outputs to expand or finalize the graph. Bottom: alternative decisions form a trajectory tree for action-aware Planner training.">
 </p>
-
-Figure 2 shows how the graph is built at inference time and how the Planner learns those decisions.
-
-- **(a) Inference:** `INIT` assigns the first Worker roles. After reading their outputs, the Planner either chooses `EXPAND` and routes selected outputs to new roles, or chooses `FINALIZE` and passes the evidence needed for the Generator to answer.
-- **(b) Planner training:** Sample alternative decisions from the same state and score their downstream outcomes. When comparing `EXPAND` with `FINALIZE`, use discounted task reward without a token penalty. When comparing two decisions of the same type, also account for token cost. The resulting preference pairs train the Planner with DPO, weighted by the value gap.
 
 [Run all seven benchmarks](#run-dhcg-on-complete-benchmarks) · [Repository structure](#repository-structure)
 
