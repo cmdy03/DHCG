@@ -290,3 +290,7 @@ The three public-test files are unchanged experimental inputs, not three extra b
   year    = {2026}
 }
 ```
+
+## License
+
+The original DHCG code is available under the [MIT License](LICENSE). Third-party code and datasets retain their own licenses.
