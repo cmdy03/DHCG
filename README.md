@@ -14,11 +14,11 @@
   <img src="docs/figures/motivation.png" width="640" alt="Three panels compare pruning a graph template, refining a workflow of predefined operators, and building a graph from Worker feedback.">
 </p>
 
-[Figure 1](https://arxiv.org/html/2610.07835v1#S1.F1) compares three ways to organize a multi-agent system:
+Figure 1 compares three ways to organize a multi-agent system:
 
 - **(a) Graph-based:** Start with a graph template and learn which nodes and connections to keep. The links can change, but the roles come from the template.
 - **(b) Workflow-based:** Assemble and refine a sequence of predefined operators, such as a solver and a critic. The workflow specifies how those operators will work together.
-- **(c) DHCG:** Build the next layer *after* seeing what the current Workers produced. Their outputs guide which roles to create, which evidence each role needs, and whether another layer is needed at all.
+- **(c) Feedback-driven Graph Construction (Ours):** Build the next layer *after* seeing what the current Workers produced. Their outputs guide which roles to create, which evidence each role needs, and whether another layer is needed at all.
 
 ## Overview
 
@@ -34,7 +34,7 @@ DHCG constructs a hierarchical collaboration graph while a question is being sol
   <img src="docs/figures/framework.png" width="92%" alt="Top: the Planner initializes roles and uses Worker outputs to expand or finalize the graph. Bottom: alternative decisions form a trajectory tree for action-aware Planner training.">
 </p>
 
-[Figure 2](https://arxiv.org/html/2610.07835v1#S2.F2) shows how the graph is built at inference time and how the Planner learns those decisions.
+Figure 2 shows how the graph is built at inference time and how the Planner learns those decisions.
 
 - **(a) Inference:** `INIT` assigns the first Worker roles. After reading their outputs, the Planner either chooses `EXPAND` and routes selected outputs to new roles, or chooses `FINALIZE` and passes the evidence needed for the Generator to answer.
 - **(b) Planner training:** Sample alternative decisions from the same state and score their downstream outcomes. When comparing `EXPAND` with `FINALIZE`, use discounted task reward without a token penalty. When comparing two decisions of the same type, also account for token cost. The resulting preference pairs train the Planner with DPO, weighted by the value gap.
