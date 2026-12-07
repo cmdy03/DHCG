@@ -1,19 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="470" height="160" viewBox="0 0 470 160" role="img" aria-labelledby="title desc">
   <title id="title">DHCG</title>
-  <desc id="desc">Rounded DHCG lettering with a small violet tree growing from a blue D.</desc>
+  <desc id="desc">Rounded DHCG lettering with a branching cluster of green, blue, and mauve nodes growing from a sage-green D.</desc>
   <style>
-    .outline { stroke: #33425b; }
-    .solid { stroke: #33425b; }
+    .outline { stroke: #28332e; }
+    .solid { stroke: #28332e; }
     @media (prefers-color-scheme: dark) {
-      .outline { stroke: #bac9ea; }
-      .solid { stroke: #dce6fa; }
+      .outline { stroke: #73867c; }
+      .solid { stroke: #e7efe9; }
     }
   </style>
   <g fill="none" stroke-linecap="round" stroke-linejoin="round">
     <!-- The first glyph and the sprouting tree share a junction on the bowl. -->
     <path class="outline" stroke-width="33"
           d="M34 54H53C82 54 99 68 99 90S82 126 53 126H34Z"/>
-    <path stroke="#a9c4fa" stroke-width="20"
+    <path stroke="#c9e2ce" stroke-width="20"
           d="M34 54H53C82 54 99 68 99 90S82 126 53 126H34Z"/>
     <path class="solid" stroke-width="32"
           d="M142 55V126 M142 91H201 M201 55V126"/>
@@ -22,11 +22,11 @@
     <path class="solid" stroke-width="32"
           d="M431 60C422 54 414 51 403 51C376 51 358 67 358 90C358 112 374 128 399 128C414 128 426 124 435 117V95H411"/>
     <path class="outline" stroke-width="10" d="M76 56L87 38L78 21 M87 38L106 26"/>
-    <path stroke="#bc9bed" stroke-width="5" d="M76 56L87 38L78 21 M87 38L106 26"/>
+    <path stroke="#c9e2ce" stroke-width="5" d="M76 56L87 38L78 21 M87 38L106 26"/>
   </g>
-  <g class="outline" stroke-width="4.2" fill="#d4bbf4">
-    <circle cx="78" cy="21" r="6.5"/>
-    <circle cx="106" cy="26" r="6.5"/>
-    <circle cx="87" cy="38" r="6.7"/>
+  <g class="outline" stroke-width="4.2">
+    <circle cx="78" cy="21" r="6.5" fill="#c2d7ec"/>
+    <circle cx="106" cy="26" r="6.5" fill="#e3d2e1"/>
+    <circle cx="87" cy="38" r="6.7" fill="#c9e2ce"/>
   </g>
 </svg>
