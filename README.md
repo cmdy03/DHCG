@@ -166,7 +166,7 @@ python infer.py --datasets GSM8K --config "$DHCG_CONFIG" \
   --output_dir outputs/eval/gsm8k --epoch test
 ```
 
-No example above sets a sample cap. `--problem_concurrency` controls parallelism, **not** the number of questions. Read `outputs/eval/all/inference_summary-mixed-test.json`: `dataset_summaries` gives each benchmark's coverage, accuracy, average score and token counts. For a complete run, `num_problems == num_requested` and `num_failed == 0` in each dataset. For paper comparisons use the **per-benchmark** results; the pooled accuracy weights larger datasets more heavily. Keep separate output directories for different runs.
+No example above sets a sample cap. `--problem_concurrency` controls parallelism, **not** the number of questions. Read `outputs/eval/all/inference_summary-mixed-test.json`: `dataset_summaries` gives each benchmark's coverage, accuracy, average score and token counts. For a complete run, `num_problems == num_requested` and `num_failed == 0` in each dataset.
 
 ## Optional: train your own Planner
 
