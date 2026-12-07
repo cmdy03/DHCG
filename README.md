@@ -2,9 +2,10 @@
 
 <div align="center">
 
-[![Paper: arXiv 2610.07835](https://img.shields.io/badge/arXiv-2610.07835-b31b1b.svg)](https://arxiv.org/abs/2610.07835)
-[![Website: DHCG](https://img.shields.io/badge/Website-DHCG-00897B.svg)](https://cmdy03.github.io/DHCG/)
-[![Quickstart: Run DHCG](https://img.shields.io/badge/Quickstart-Run%20DHCG-007ec6.svg)](#install-the-client)
+[![Paper: arXiv 2610.07835](https://img.shields.io/badge/Paper-arXiv%202610.07835-EA4335?logo=arxiv&logoColor=white)](https://arxiv.org/abs/2610.07835)
+[![Website: DHCG](https://img.shields.io/badge/Website-DHCG-4285F4?logo=googlechrome&logoColor=white)](https://cmdy03.github.io/DHCG/)
+[![Quickstart: Run DHCG](https://img.shields.io/badge/Quickstart-Run%20DHCG-FBBC04)](#install-the-client)
+[![Code license: MIT](https://img.shields.io/badge/License-MIT-34A853)](LICENSE)
 
 </div>
 
