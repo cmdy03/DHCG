@@ -147,7 +147,8 @@
   }
   function activate(item,s,link,auto=allowAuto){stop();c=item;step=Math.max(0,Math.min(end(),s));selected=null;$("archive-notice").hidden=true;setupPicker();headline();$("graph-scroll").scrollLeft=0;render();followLayer();if(link)setHash();if(auto&&!motion.matches&&!isFinal())start();announce(c.dataset+". "+c.title+". "+action(step));}
   function go(s,manual=true){
-    if(manual)stop();step=Math.min(end(),Math.max(0,s));selected=null;render();
+    const previous=step;
+    if(manual)stop();step=Math.min(end(),Math.max(0,s));selected=null;render(previous);
     if(manual){setHash();announce(action(step)+". "+c.title);}followLayer();
   }
   function followLayer(){
@@ -173,7 +174,7 @@
   $("play").onclick=()=>{if(timer!==null){allowAuto=false;stop();return;}if(isFinal())go(0,false);allowAuto=!motion.matches;start();};
   $("restart").onclick=()=>{allowAuto=!motion.matches;go(0);start();};
   document.addEventListener("visibilitychange",syncPlayback);
-  motion.addEventListener("change",()=>{allowAuto=!motion.matches;if(motion.matches)stop();});
+  motion.addEventListener("change",()=>{allowAuto=!motion.matches;if(motion.matches){stop();clearFades();}});
   const watch=[document.querySelector(".trace-toolbar"),$("graph-scroll")];
   if("IntersectionObserver" in window){
     const visible=new Set();const observer=new IntersectionObserver(entries=>{
@@ -189,7 +190,17 @@
   }
   function bindNode(g,id){g.setAttribute("role","button");g.setAttribute("tabindex","0");g.setAttribute("aria-pressed",String(selected===id));g.setAttribute("data-id",id);
     g.addEventListener("click",()=>inspect(id));g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();inspect(id);}});}
-  function graph(){
+  // Animate only the delta. The current graph remains authoritative and interactive.
+  const fades=new Set();
+  function clearFades(){for(const a of fades)a.cancel();fades.clear();}
+  function fade(element,from,to,duration,delay=0){
+    const a=element.animate([{opacity:from},{opacity:to}],{duration,delay,easing:"ease-out",fill:"backwards"});
+    fades.add(a);a.finished.then(()=>fades.delete(a),()=>fades.delete(a));return a;
+  }
+  function graph(previous=null){
+    clearFades();
+    const old=$("graph").firstElementChild;
+    const moving=old&&previous!==null&&previous!==step&&!motion.matches&&typeof old.animate==="function";
     const depth=c.layers.length, final=isFinal(),visible=Math.min(step,depth);
     // Coordinates remain stable across steps. Only already-executed roles and routes are drawn.
     const cols=depth+2, gx=126, margin=45, W=margin*2+(cols-1)*gx, H=Math.max(187,64*Math.max(...c.layers)+48);
@@ -198,7 +209,7 @@
     const canvas=svg("svg",{viewBox:"0 0 "+W+" "+H,role:"group","aria-label":"Recorded collaboration graph, "+action(step),"data-layer":step});canvas.style.setProperty("--graph-min",Math.min(W,depth>=3?625:depth===2?440:340)+"px");
     canvas.append(svg("rect",{x:margin+step*gx-37,y:5,width:74,height:H-12,rx:7,class:"active-column","aria-hidden":"true"}));
     const defs=svg("defs");for(const [id,color] of [["ink","#618675"],["off","#94a295"]]){const m=svg("marker",{id:"head-"+id,viewBox:"0 0 8 8",refX:6,refY:4,markerWidth:5,markerHeight:5,orient:"auto"});m.append(svg("path",{d:"M0 0L7 4L0 8",fill:"none",stroke:color,"stroke-width":1.3}));defs.append(m);}canvas.append(defs);
-    const col=(i,label)=>{const x=margin+i*gx;canvas.append(svg("line",{x1:x,y1:28,x2:x,y2:H-12,class:"graph-guide"}),svg("text",{x,y:17,class:"graph-col"},label));};
+    const col=(i,label)=>{const x=margin+i*gx;canvas.append(svg("line",{x1:x,y1:28,x2:x,y2:H-12,class:"graph-guide","data-stage":i}),svg("text",{x,y:17,class:"graph-col","data-stage":i},label));};
     col(0,"INPUT");for(let l=1;l<=visible;l++)col(l,"LAYER "+l);if(final)col(depth+1,"OUTPUT");
     const edge=(a,b,off,isInput)=>{const [x1,y1]=points.get(a),[x2,y2]=points.get(b);const r=19;
       const atStep=!selected&&(b==="OUT"?final:nodeOf(b).l===step);
@@ -226,7 +237,34 @@
     }
     if(final)endpoint("OUT","Generator","out");
     if(step===0)canvas.append(svg("text",{x:margin+gx*.84,y:midpoint+3,fill:"#596e5e","font-size":12},"Waiting for INIT"));
+    // Assign each mark its first visible stage, including edges that skip layers.
+    for(const mark of canvas.querySelectorAll("[data-l], [data-to]")){
+      const to=mark.dataset.to;
+      mark.dataset.stage=to?(to==="OUT"?end():nodeOf(to).l):(mark.dataset.l==="out"?end():mark.dataset.l);
+    }
     $("graph").replaceChildren(canvas);
+    if(moving){
+      if(step>previous){
+        for(const mark of canvas.querySelectorAll("[data-stage]")){
+          if(+mark.dataset.stage>previous)fade(mark,0,1,360,mark.matches(".node,.endpoint")?70:0);
+        }
+      }else{
+        // On replay/rewind, retain only disappearing marks as decorative pixels.
+        const ghost=svg("g",{"aria-hidden":"true","pointer-events":"none",inert:""});
+        for(const mark of old.querySelectorAll(":scope > [data-stage]")){
+          if(+mark.dataset.stage<=step)continue;
+          const copy=mark.cloneNode(true);
+          for(const attr of ["tabindex","role","aria-pressed","data-stage","data-id","data-l","data-from","data-to"])copy.removeAttribute(attr);
+          ghost.append(copy);
+        }
+        if(ghost.childElementCount){canvas.append(ghost);const done=()=>ghost.remove();fade(ghost,1,0,250).finished.then(done,done);}
+      }
+      fade(canvas.querySelector(".active-column"),0,.65,280);
+      fade($("stage-heading"),.55,1,240);
+      fade($("inspection"),.55,1,260);
+      if(step>0)fade($("stage-evidence"),.55,1,260);
+      if(final)fade($("outcome"),0,1,320);
+    }
     const visibleCount=c.nodes.filter(n=>n.l<=visible).length;
     $("board-step").textContent=human(visibleCount)+" called";
   }
@@ -295,8 +333,8 @@
     if(result.reference!=null){const refItem=el("div"),v=el("b");refItem.append(el("span","micro","Reference answer"));answerContent(v,result.reference);refItem.append(v,el("span","ref","Benchmark key"));grid.append(refItem);}
     wrap.append(grid);
   }
-  function render(){
-    graph();inspection();stageEvidence();outcome();const container=$("steps");container.replaceChildren();
+  function render(previous=null){
+    graph(previous);inspection();stageEvidence();outcome();const container=$("steps");container.replaceChildren();
     $("stage-heading").textContent=stageTitle();
     for(let i=0;i<=end();i++){
       const b=el("button",i<step?"past":""),name=i===0?"Input":i===1?"Init":i===end()?"Finalize":"Expand";b.type="button";
