@@ -36,6 +36,7 @@
     return [name,{featured:ordered.slice(0,5),all:ordered}];
   }));
   const motion=matchMedia("(prefers-reduced-motion: reduce)");
+  const stepMs=2000, finalHoldMs=3200;
   let c=catalog.get(ds[0]).featured[0], showAll=false, step=0, selected=null, timer=null, wantsPlay=false, inView=false, allowAuto=!motion.matches;
   const end=()=>c.layers.length+1;
   const isFinal=()=>step===end();
@@ -144,10 +145,10 @@
     };
     for(const [id,d] of [["prev-case",-1],["next-case",1]])$(id).onclick=()=>{const a=group();activate(a[(a.indexOf(c)+d+a.length)%a.length],0,true);};
   }
-  function activate(item,s,link,auto=allowAuto){stop();c=item;step=Math.max(0,Math.min(end(),s));selected=null;$("archive-notice").hidden=true;setupPicker();headline();$("graph-scroll").scrollLeft=0;render();followLayer();if(link)setHash();if(auto&&!isFinal())start();announce(c.dataset+". "+c.title+". "+action(step));}
+  function activate(item,s,link,auto=allowAuto){stop();c=item;step=Math.max(0,Math.min(end(),s));selected=null;$("archive-notice").hidden=true;setupPicker();headline();$("graph-scroll").scrollLeft=0;render();followLayer();if(link)setHash();if(auto&&!motion.matches&&!isFinal())start();announce(c.dataset+". "+c.title+". "+action(step));}
   function go(s,manual=true){
-    if(manual)stop();step=Math.min(end(),Math.max(0,s));selected=null;render();if(manual)setHash();announce(action(step)+". "+c.title);
-    if(step===end())stop();followLayer();
+    if(manual)stop();step=Math.min(end(),Math.max(0,s));selected=null;render();
+    if(manual){setHash();announce(action(step)+". "+c.title);}followLayer();
   }
   function followLayer(){
     const box=$("graph-scroll"), canvas=$("graph").firstElementChild;
@@ -157,9 +158,13 @@
   }
   function playbackState(playing){const b=$("play");b.textContent=playing?"Pause":"Play";b.setAttribute("aria-label",playing?"Pause trace":"Play trace");b.setAttribute("aria-pressed",String(playing));}
   function syncPlayback(){
-    const run=wantsPlay&&inView&&!document.hidden&&!isFinal();
-    if(run&&timer===null)timer=setInterval(()=>go(step+1,false),3200);
-    if(!run&&timer!==null){clearInterval(timer);timer=null;}
+    const run=wantsPlay&&inView&&!document.hidden;
+    if(run&&timer===null)timer=setTimeout(()=>{
+      timer=null;
+      go(isFinal()?0:step+1,false);
+      syncPlayback();
+    },isFinal()?finalHoldMs:stepMs);
+    if(!run&&timer!==null){clearTimeout(timer);timer=null;}
     playbackState(run);
   }
   function stop(){wantsPlay=false;syncPlayback();}
