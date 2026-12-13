@@ -13,7 +13,7 @@
 </div>
 
 <p align="center">
-  <img src="docs/figures/framework.png?v=2" width="92%" alt="Top: the Planner initializes roles and uses Worker outputs to expand or finalize the graph. Bottom: alternative decisions form a trajectory tree for action-aware Planner training.">
+  <img src="docs/figures/framework-v2.png" width="92%" alt="Top: the Planner initializes roles and uses Worker outputs to expand or finalize the graph. Bottom: alternative decisions form a trajectory tree for action-aware Planner training.">
 </p>
 
 ## Overview
